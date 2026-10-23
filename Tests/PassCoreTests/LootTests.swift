@@ -109,7 +109,7 @@ final class LootTests: XCTestCase {
     XCTAssertGreaterThan(Gear.score(Gear.make(Dice(1), 7, ilvl: 50)), Gear.score(Gear.make(Dice(1), 2, ilvl: 50)))
   }
 
-  /// Relics from famous books (0025): every slot has some, only Legendary
+  /// Relics from famous books (0008): every slot has some, only Legendary
   /// and Mythic pieces become them, and their powers are real powers.
   func testRelics() {
     for s in Gear.slots {
@@ -187,7 +187,7 @@ final class LootTests: XCTestCase {
   }
 
   /// She's a writer who likes clothes and some make-up, but not frills
-  /// (0023): no lipstick, dresses, nails, heels or handbags in what's handed
+  /// (0006): no lipstick, dresses, nails, heels or handbags in what's handed
   /// out or sold. Story prompts may still mention them.
   func testRewardsAreNotFrilly() {
     let frills = ["lipstick", "dress", "nail", "heel", "handbag", "perfume", "jewel", "princess", "duchess",

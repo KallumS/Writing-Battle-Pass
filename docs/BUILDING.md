@@ -1,7 +1,7 @@
 # Building and changing Writing Battle Pass
 
-A Swift package in `writer/`, built and tested on GitHub's Mac runners by
-`.github/workflows/writer-mac.yml` - nobody needs a Mac or Xcode to change
+A Swift package, built and tested on GitHub's Mac runners by
+`.github/workflows/build.yml` - nobody needs a Mac or Xcode to change
 it, and the Linux containers Claude works in can't compile it, so **CI is the
 compiler**: push, then read the run.
 
@@ -22,7 +22,7 @@ the renderer's limits, not the app's.
 
 CI uploads two artifacts: **Writing-Battle-Pass** (the .dmg to hand over) and
 **snapshots** (the PNGs - look at them after any change to the window).
-Pushing a tag `writer-v1.0` builds a release with the .dmg attached.
+Pushing a tag `v1.0` builds a release with the .dmg attached.
 
 ## Rules worth keeping
 
@@ -39,6 +39,6 @@ Pushing a tag `writer-v1.0` builds a release with the .dmg attached.
   trusting the prices.
 - Colours: `docs/COLOUR.md`. Text is at least 7:1 on what it sits on, and
   the Mac's Reduce Motion turns off particles, floating numbers, the gift
-  box's wobble and the cards' spring (Miderator's 0048, borrowed: 0024).
-- Rewards are clothes and kit, not frills (0023): `testRewardsAreNotFrilly`
+  box's wobble and the cards' spring (Miderator's 0048, borrowed: 0007).
+- Rewards are clothes and kit, not frills (0006): `testRewardsAreNotFrilly`
   holds the line.

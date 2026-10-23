@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "Writing Battle Pass.app" for Apple silicon into writer/build, signs
+# Builds "Writing Battle Pass.app" for Apple silicon into build/, signs
 # it ad hoc (no Apple developer account), and packs it into a .dmg with a
 # shortcut to Applications and "Read me first", as Miderator does.
 #   tools/make_app.sh [version]

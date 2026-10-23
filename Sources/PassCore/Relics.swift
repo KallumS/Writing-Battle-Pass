@@ -1,7 +1,7 @@
 import Foundation
 
 /// Relics: Legendary and Mythic pieces of the wardrobe inspired by famous
-/// writers' books (0025) - Poe's raven, the Overlook's caretaker, Sherlock
+/// writers' books (0008) - Poe's raven, the Overlook's caretaker, Sherlock
 /// Holmes's deerstalker. Each is a nod, in our own words: a name, a line of
 /// flavour, whose work it comes from, and a power that suits it. Stats are
 /// rolled as for any other piece of its rarity.

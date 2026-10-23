@@ -46,7 +46,7 @@ public struct Drop: Codable, Equatable {
   public var affixes: [Stat]? = nil
   public var power: String? = nil
   public var banner: BannerData? = nil
-  public var flavour: String? = nil     // a relic's line (0025)
+  public var flavour: String? = nil     // a relic's line (0008)
   public var after: String? = nil       // whose book a relic comes from
 }
 
