@@ -11,7 +11,9 @@ box**. Gifts are coins, writing prompts (characters, first lines, plot
 twists, book titles...), titles, banners - and a **wardrobe** of clothes,
 hats, headphones, trainers and pens, each with stats that make you earn
 faster - and the rarest are relics from famous books: The Raven's Quill,
-the Overlook caretaker's jacket, the Tell-Tale Heart, Room 237's key. Coins buy **treats** in the shop: permission slips for a fancy
+the Overlook caretaker's jacket, the Tell-Tale Heart, Room 237's key. The Wardrobe keeps a **collection**
+of the 25 relics, with silhouettes for the ones still to find and a reward for
+completing a set. Coins buy **treats** in the shop: permission slips for a fancy
 coffee, a game night, gig tickets, a new top, new trainers, a makeup
 restock, a new jacket, a shopping spree. Buy one, then redeem it when you
 take the treat. You can rename, reprice, add and remove treats in Settings.

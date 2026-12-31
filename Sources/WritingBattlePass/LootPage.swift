@@ -172,6 +172,16 @@ struct WardrobePage: View {
   @ObservedObject var model: Model
   let cols = [GridItem(.adaptive(minimum: 150), spacing: 10)]
   var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack(spacing: 6) {
+        Button("Clothes and kit") { model.showRelics = false }.buttonStyle(Pill(on: !model.showRelics))
+        Button("Relics  \(model.st.relics.count) / \(Gear.relics.count)") { model.showRelics = true }.buttonStyle(Pill(on: model.showRelics))
+      }
+      if model.showRelics { RelicsPage(model: model) } else { clothes }
+    }
+  }
+
+  @ViewBuilder var clothes: some View {
     let st = model.st
     let selected = model.selectedGear.flatMap { uid in st.gear.stash.first { $0.uid == uid } }
     VStack(alignment: .leading, spacing: 16) {

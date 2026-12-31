@@ -18,7 +18,7 @@ herself. It is [DAW Battle Pass](https://github.com/KallumS/DAW-Battle-Pass)
                  tick, refresh,        |              shop, wardrobe, trophies
                  save)                 | ss.notices: what just happened
                      ^                 v
-   SwiftUI  <-->  ContentView, the eight pages, StageView (celebrations),
+   SwiftUI  <-->  ContentView, the eight pages (and the relic collection), StageView (celebrations),
                   ToastStack, FXOverlay (particles), the menu bar
 ```
 
@@ -65,6 +65,7 @@ These hold here exactly as there; their records live in that repository.
 | [0011](decisions/0011-a-break-ends-a-sitting.md) | Away for fifteen minutes, or the Mac asleep, and a new sitting begins. |
 | [0012](decisions/0012-quests-that-can-be-done.md) | Weeklies fit what's left of the week; no word quests without Input Monitoring; automatic claims bring the bonus box. |
 | [0013](decisions/0013-a-save-is-never-missing.md) | One-step saves, a backup that can't be overwritten by damage, and failures shown. |
+| [0014](decisions/0014-relics-are-a-collection.md) | Every relic found is remembered, sold or not; three sets pay once; gift boxes favour what's missing. |
 
 Colour has its own page, [`COLOUR.md`](COLOUR.md). How to build, test and
 look at it without a Mac: [`BUILDING.md`](BUILDING.md).

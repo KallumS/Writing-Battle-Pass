@@ -40,6 +40,7 @@ public final class Engine {
     ss.epoch = epoch
     ss.lastInputEpoch = epoch - 1_000_000
     ss.wordsToast = st.dayWords[Dates.dayKey(epoch)] ?? 0
+    fillCollection()
   }
 
   func notice(_ n: Notice) { ss.notices.append(n) }
@@ -193,6 +194,7 @@ public final class Engine {
     case "crate": st.inv.crates[d.rarity - 1] += 1
     case "gear":
       if d.flavour != nil { st.stats.relics += 1 }
+      recordRelic(d)
       stashGear(d)
     case "idea":
       d.uid = newId()
@@ -228,7 +230,7 @@ public final class Engine {
     var n = Notice(.crate); n.rarity = r
     let at = ss.notices.count
     notice(n)
-    drops = drops.map { grant($0) }
+    drops = drops.map { grant(freshRelic($0)) }
     ss.notices[at].drops = drops
     progress("crates", 1)
     return drops

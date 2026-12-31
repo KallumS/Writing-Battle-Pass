@@ -63,6 +63,7 @@ final class Model: ObservableObject {
   @Published var toasts: [Toast] = []
   @Published var ideaFilter = "all"
   @Published var selectedGear: Int? = nil
+  @Published var showRelics = false      // the Wardrobe's other half: the collection
   let fx = FXStore()
 
   var front: FrontApp? = nil

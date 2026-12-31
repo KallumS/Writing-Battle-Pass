@@ -26,10 +26,16 @@ enum Snapshots {
       if let uid = e.st.gear.stash.first?.uid { e.equip(uid) }
     }
     for _ in 0..<9 { e.grant(Gear.make(d, Rarity.roll(d, 1, 7, luck: 50), ilvl: 12)) }
-    // A relic or two, so the snapshots show one.
-    var relic = Gear.make(Dice(7), Rarity.mythic, ilvl: 12, slot: "charm")
-    let tell = Gear.relics.first { $0.name == "The Tell-Tale Heart" }!
-    relic.name = tell.name; relic.text = tell.name; relic.flavour = tell.flavour; relic.after = tell.author; relic.power = tell.power
+    // Some relics, found over the last few weeks, so the collection has
+    // gaps and a finished set.
+    let poe = Gear.relicSets[0].relics
+    for (i, relic) in (poe + [Gear.relics[1], Gear.relics[12], Gear.relics[6], Gear.relics[6], Gear.relics[18]]).enumerated() {
+      e.ss.epoch = epoch - (20 - i) * 86400
+      e.grant(Gear.makeRelic(d, relic, Rarity.legendary, ilvl: 12))
+      if i < 8, let uid = e.st.gear.stash.first?.uid { e.salvage(uid) }
+    }
+    e.ss.epoch = epoch
+    let relic = Gear.makeRelic(Dice(7), Gear.relics.first { $0.name == "The Tell-Tale Heart" }!, Rarity.mythic, ilvl: 12)
     e.grant(relic)
     if let uid = e.st.gear.stash.first?.uid { e.equip(uid) }
     for r in [4, 5, 6, 7] { e.grant(Looks.title(d, r)); e.grant(Looks.banner(d, r)) }
@@ -84,6 +90,10 @@ enum Snapshots {
       model.tab = t
       shot("page-\(t.rawValue)", height: 1500)
     }
+    model.tab = .wardrobe
+    model.showRelics = true
+    shot("page-relics", height: 1500)
+    model.showRelics = false
     model.toast("Quest complete!", "Write 500 words", "scroll", 4)
     model.toast("Big Day I", "Write 500 words in one day", "trophy.fill", 5, coins: 40, xp: 80, trophy: true)
     model.tab = .quests

@@ -199,6 +199,8 @@ public struct GameState: Codable, Equatable {
   public var checkin = Checkin()
   public var inv = Inventory()
   public var gear = GearState()
+  public var relics: [String: RelicFound] = [:]  // every relic ever found, by name (0014)
+  public var relicSets: [String] = []            // sets completed and rewarded
   public var vault: [Drop] = []
   public var cos = Cosmetics()
   public var ach: [String: Int] = [:]
