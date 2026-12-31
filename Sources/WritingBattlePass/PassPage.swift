@@ -31,7 +31,7 @@ struct PassPage: View {
             HStack(spacing: 22) {
               stat(Fmt.dur(st.days[today] ?? 0), "writing")
               stat(Fmt.num(st.dayWords[today] ?? 0), "words typed")
-              stat(Fmt.num(model.engine.sprintWords()), "in 15 min")
+              stat(Fmt.num(model.engine.sprintWords()), "last 15 min")
             }
             HStack(spacing: 22) {
               stat(Fmt.dur(model.engine.weekSeconds(ep)), "this week")

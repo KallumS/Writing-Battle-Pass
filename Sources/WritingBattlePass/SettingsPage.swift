@@ -73,7 +73,7 @@ struct SettingsPage: View {
             }
           }
           Text("LivingWriter and other writing apps switch on by themselves the first time you use them. Writing in a web browser (Google Docs, LivingWriter online)? Turn the browser on - but then all your browsing counts too.")
-            .font(Theme.ui(11.5)).foregroundStyle(Theme.dim)
+            .font(Theme.ui(11.5)).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
           SureButton(label: "Forget the letter counts by app") { model.forgetAppCounts() }
           if let f = model.front { Text("In front right now: \(f.name)").font(Theme.ui(11.5)).foregroundStyle(Theme.dim) }
         }
