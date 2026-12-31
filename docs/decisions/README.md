@@ -17,6 +17,10 @@ Battle Pass (as its 0018-0025) and renumbered when it moved here (0009).
 | [0007](0007-borrowed-from-miderator.md) | Packaging and Apple's guidelines, borrowed from Miderator |
 | [0008](0008-relics-from-famous-books.md) | Relics from famous books |
 | [0009](0009-a-repository-of-its-own.md) | A repository of its own |
+| [0010](0010-only-writing-apps-are-looked-at.md) | Only writing apps are looked at |
+| [0011](0011-a-break-ends-a-sitting.md) | A fifteen-minute break ends a sitting |
+| [0012](0012-quests-that-can-be-done.md) | Every quest can be done |
+| [0013](0013-a-save-is-never-missing.md) | A save is never missing, and she is told |
 
 [`../ARCHITECTURE.md`](../ARCHITECTURE.md) has them on one page, with the
 ideas inherited from DAW Battle Pass.

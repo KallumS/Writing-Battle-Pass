@@ -20,10 +20,12 @@ Installing Writing Battle Pass
 
 3. To earn XP for every letter you type, click "Allow typing to count" on
    the welcome screen and turn on Writing Battle Pass in System Settings >
-   Privacy & Security > Input Monitoring. It only counts key presses - it
-   never reads, keeps or sends what you write. Quit and reopen it if it
+   Privacy & Security > Input Monitoring. In your writing apps it
+   counts letters and words; in every other app it ignores your keys. What
+   you type is never kept or sent anywhere. Quit and reopen it if it
    doesn't notice straight away. After an update you may need to switch it
    off and on again there.
 
 Closing the window doesn't stop the clock: the pencil in the menu bar at
-the top of the screen keeps counting. Quit from there to stop it.
+the top of the screen keeps counting. Quit from there to stop it, or
+choose Pause counting to stop it listening.

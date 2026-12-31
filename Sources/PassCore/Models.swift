@@ -158,7 +158,8 @@ public struct ShopItem: Codable, Equatable, Identifiable {
   }
 }
 
-/// An app she has typed in lately, so Settings can offer to count it.
+/// How much she has typed in one of her writing apps, for Settings. Only
+/// writing apps are ever kept here (0010).
 public struct SeenApp: Codable, Equatable {
   public var name: String
   public var letters = 0.0
@@ -174,7 +175,8 @@ public struct Settings: Codable, Equatable {
   public var everywhere = false              // count typing in every app
   public var apps: [String] = Rules.writingApps
   public var declined: [String] = []           // apps she switched off: never switched on by name again
-  public var seen: [String: SeenApp] = [:]
+  public var seen: [String: SeenApp] = [:]     // writing apps only (0010)
+  public var paused = false                    // she has paused counting altogether
 }
 
 /// Everything saved: all she owns and has done.
@@ -261,7 +263,8 @@ public struct Notice {
 /// Signals from the watcher, each tick.
 public struct Signals {
   public var input: Bool          // she did something in a writing app
-  public init(input: Bool) { self.input = input }
+  public var paused: Bool         // she has paused counting: the clock stops at once
+  public init(input: Bool, paused: Bool = false) { self.input = input; self.paused = paused }
 }
 
 /// What lives only while the app runs.
@@ -270,6 +273,7 @@ public struct Session {
   public var active = 0.0
   public var idle = false
   public var lastInput: Double
+  public var lastInputEpoch = 0   // the same by the wall clock: `tp` stands still while the Mac sleeps
   public var lastWind = -1e9
   public var minuteAcc = 0.0
   public var xpWinStart: Double

@@ -39,9 +39,10 @@ struct MenuLabel: View {
   @ObservedObject var model: Model
   var body: some View {
     let idle = model.engine.ss.idle
+    let off = model.st.settings.paused
     HStack(spacing: 3) {
-      Image(systemName: idle ? "pencil.slash" : "pencil.line")
-      Text(idle ? "Paused" : Fmt.clock(model.secsToTier))
+      Image(systemName: model.saveTrouble != nil ? "exclamationmark.triangle.fill" : (off ? "pause.circle" : (idle ? "pencil.slash" : "pencil.line")))
+      Text(model.saveTrouble != nil ? "Not saved" : off ? "Off" : idle ? "Paused" : Fmt.clock(model.secsToTier))
         .monospacedDigit()
     }
   }
@@ -54,11 +55,13 @@ struct MenuContent: View {
     let st = model.st
     Text("Level \(st.level)  ·  Tier \(st.pass.tier)  ·  \(Fmt.num(st.coins)) coins")
     Text(model.statusLine)
-    Text("Today: \(Fmt.dur(st.days[Dates.dayKey(Model.epoch())] ?? 0)), \(Fmt.num(st.dayWords[Dates.dayKey(Model.epoch())] ?? 0)) words")
+    if let why = model.saveTrouble { Text("Progress not saved: \(why)") }
+    Text("Today: \(Fmt.dur(st.days[Dates.dayKey(Model.epoch())] ?? 0)), \(Fmt.num(st.dayWords[Dates.dayKey(Model.epoch())] ?? 0)) words typed")
     if !model.stage.isEmpty {
       Text("\(model.stage.count) reward\(model.stage.count == 1 ? "" : "s") waiting")
     }
     Divider()
+    Button(st.settings.paused ? "Resume counting" : "Pause counting") { model.setPaused(!st.settings.paused) }
     Button("Open Writing Battle Pass") {
       openWindow(id: "main")
       NSApp.activate(ignoringOtherApps: true)

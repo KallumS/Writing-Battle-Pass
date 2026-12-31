@@ -211,7 +211,7 @@ struct WelcomeView: View {
       }
       if !model.tapRunning {
         VStack(spacing: 6) {
-          Text("To count letters, the Mac will ask to let this app see key presses (Input Monitoring). It only counts them - it never reads what you write.")
+          Text("To count your typing, the Mac will ask to let this app see key presses (Input Monitoring). In your writing apps it counts letters and words as you type them. In every other app it ignores your keys. What you type is never kept or sent anywhere, and you can pause counting at any time from the menu bar.")
             .font(Theme.ui(12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center).frame(maxWidth: 520)
           Button("Allow typing to count") { KeyTap.ask() }.buttonStyle(Pill())
         }

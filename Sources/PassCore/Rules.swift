@@ -5,6 +5,7 @@ public enum Rules {
   public static let version = 1
   public static let tierSeconds = 15.0 * 60     // writing time per pass tier
   public static let idleSeconds = 180.0         // no writing for this long and the clock stops
+  public static let sittingBreak = 15.0 * 60    // away this long and the sitting is over (0011)
   public static let dayStartHour = 4            // a day (quests, check-in) starts at 4am
   public static let letterXpCap = 30.0          // base XP a minute from typing: 300 letters
   public static let stashMax = 60
@@ -111,8 +112,8 @@ public enum Rules {
   public static let quests: [QuestTemplate] = [
     QuestTemplate(kind: "minutes", text: "Write for %d minutes", unit: 60, daily: (20, 60, 5), weekly: (180, 420, 30), weight: 1),
     QuestTemplate(kind: "session", text: "Write for %d minutes in one sitting", unit: 60, daily: (30, 60, 15), weekly: (90, 180, 30), weight: 1),
-    QuestTemplate(kind: "words", text: "Write %d words", unit: 1, daily: (250, 1000, 50), weekly: (2000, 7000, 500), weight: 3),
-    QuestTemplate(kind: "sprint", text: "Write %d words in fifteen minutes", unit: 1, daily: (150, 350, 50), weekly: (300, 600, 50), weight: 2),
+    QuestTemplate(kind: "words", text: "Type %d words", unit: 1, daily: (250, 1000, 50), weekly: (2000, 7000, 500), weight: 3),
+    QuestTemplate(kind: "sprint", text: "Type %d words in fifteen minutes", unit: 1, daily: (150, 350, 50), weekly: (300, 600, 50), weight: 2),
     QuestTemplate(kind: "tiers", text: "Unlock %d battle pass tiers", unit: 1, daily: (2, 4, 1), weekly: (12, 24, 4), weight: 1),
     QuestTemplate(kind: "crates", text: "Open %d gift boxes", unit: 1, daily: (1, 2, 1), weekly: (4, 8, 1), weight: 1),
     QuestTemplate(kind: "ideas", text: "Use %d writing prompts", unit: 1, daily: (1, 2, 1), weekly: (3, 6, 1), weight: 1),

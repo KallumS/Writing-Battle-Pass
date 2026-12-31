@@ -61,7 +61,10 @@ page and celebration with `--snapshots`, runs `swift test`, and uploads the
 - **PassCore never imports AppKit or SwiftUI.** The time is always passed in.
 - **New saved state goes in `GameState` with a default**; `Save.fill` fills
   old saves from a fresh state before decoding.
-- **Typing is counted, never recorded** (0002).
+- **Typing is counted, never recorded** (0002), and only in her writing apps:
+  nothing is looked at or noted anywhere else (0010).
+- **There is always a whole save on disk**, and a failed save is shown (0013).
+- **Every quest set must be one she can finish** (0012).
 - **No gear stat ever shortens a tier**; typing XP stays small and capped
   (0003).
 - **Nothing earned is lost**: a full wardrobe sells its weakest piece; a

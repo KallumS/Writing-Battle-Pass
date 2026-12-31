@@ -68,11 +68,13 @@ final class Model: ObservableObject {
   var front: FrontApp? = nil
   var counting = false
   var tapRunning = false
-  var damaged = false
+  var outcome = Save.Outcome.fine
+  /// Why the last save failed, while it is failing; nil when all is well.
+  @Published var saveTrouble: String? = nil
   let snapshot: Bool
   let saveURL: URL
   private var timer: Timer?
-  private var lastSave = 0.0, dirty = false, lastRefresh = -100.0, lastTapTry = -100.0, xpAt = 0.0
+  private var lastSave = 0.0, dirty = false, lastRefresh = -100.0, lastTapTry = -100.0, xpAt = 0.0, frontSince = 0.0
 
   static func now() -> Double { ProcessInfo.processInfo.systemUptime }
   static func epoch() -> Int { Int(Date().timeIntervalSince1970) }
@@ -83,9 +85,9 @@ final class Model: ObservableObject {
     if let e = engine {
       self.engine = e
     } else {
-      let (st, damaged) = Save.read(from: saveURL, epoch: Model.epoch())
+      let (st, outcome) = Save.read(from: saveURL, epoch: Model.epoch())
       self.engine = Engine(state: st, tp: Model.now(), epoch: Model.epoch())
-      self.damaged = damaged
+      self.outcome = outcome
     }
   }
 
@@ -94,6 +96,9 @@ final class Model: ObservableObject {
   /// Starts the clock. Called once the app has launched.
   func start() {
     guard timer == nil, !snapshot else { return }
+    syncCounter()
+    tapRunning = !st.settings.paused && KeyTap.start()
+    if !st.settings.paused { engine.canCountTyping = tapRunning || KeyTap.permitted }
     engine.refresh(Model.epoch())
     engine.checkAchievements()
     _ = engine.takeNotices()   // nothing from catching up is worth a fanfare
@@ -102,10 +107,15 @@ final class Model: ObservableObject {
     } else if engine.checkinAvailable(Model.epoch()) {
       stage.append(StageItem(kind: .checkin))
     }
-    if damaged {
-      toast("Your save was damaged", "The backup was loaded instead; the damaged file is kept beside it", "exclamationmark.triangle", 4, life: 10)
+    switch outcome {
+    case .fine: break
+    case .restored:
+      toast("Progress restored", "The save was damaged or missing, so its backup was loaded: at most the last few minutes are gone",
+            "exclamationmark.triangle", 4, life: 15)
+    case .lost:
+      toast("Your save couldn't be read", "Nor could its backup, so this is a fresh start. Both are kept: Settings, Show in Finder",
+            "exclamationmark.triangle", 4, life: 30)
     }
-    tapRunning = KeyTap.start()
     let t = Timer(timeInterval: 0.5, repeats: true) { _ in
       Task { @MainActor in Model.shared.tick() }
     }
@@ -115,34 +125,40 @@ final class Model: ObservableObject {
 
   func tick() {
     let tp = Model.now(), epoch = Model.epoch()
-    if !KeyTap.running && tp - lastTapTry > 5 {
-      lastTapTry = tp
-      tapRunning = KeyTap.start()
+    let paused = engine.st.settings.paused
+    if !paused {
+      if !KeyTap.running && tp - lastTapTry > 5 {
+        lastTapTry = tp
+        tapRunning = KeyTap.start()
+      }
+      engine.canCountTyping = KeyTap.running || KeyTap.permitted
     }
-    let keys = KeyTap.take()
+    let keys = KeyTap.counter.take()
     fx.calm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    front = Watch.front()
-    if let f = front, f.id != Watch.me, Rules.looksLikeWritingApp(f.name),
+    let now = Watch.front()
+    if now?.id != front?.id { frontSince = tp }
+    front = now
+    if !paused, let f = front, f.id != Watch.me, Rules.looksLikeWritingApp(f.name),
        !engine.st.settings.apps.contains(f.id), !engine.st.settings.declined.contains(f.id) {
       engine.st.settings.apps.append(f.id)
+      engine.st.settings.seen[f.id] = SeenApp(name: f.name)
       dirty = true
       toast("\(f.name) counts now", "Your writing there earns time and XP", "pencil", 3)
     }
-    let s = engine.st.settings
-    counting = front.map { $0.id != Watch.me && (s.everywhere || s.apps.contains($0.id)) } ?? false
-    if let f = front, f.id != Watch.me, keys.letters > 0 {
-      var seen = engine.st.settings.seen[f.id] ?? SeenApp(name: f.name)
-      seen.name = f.name
-      seen.letters += Double(keys.letters)
+    syncCounter()
+    counting = KeyTap.counter.counts(front?.id)
+    // Only her writing apps are in here (0010).
+    for (id, n) in keys.byApp {
+      var seen = engine.st.settings.seen[id] ?? SeenApp(name: front?.id == id ? front?.name ?? id : id)
+      seen.letters += Double(n)
       seen.last = epoch
-      engine.st.settings.seen[f.id] = seen
+      engine.st.settings.seen[id] = seen
     }
-    if counting {
-      engine.event("letters", Double(keys.letters))
-      engine.event("words", Double(keys.words))
-    }
-    let touched = keys.keys > 0 || Watch.secondsSinceInput() < 1.5
-    engine.tick(tp, epoch, Signals(input: counting && touched))
+    // A touch only counts if it came after this app was brought to the front.
+    let touched = Watch.secondsSinceInput() < min(1.5, tp - frontSince)
+    engine.tick(tp, epoch, Signals(input: keys.keys > 0 || (counting && touched), paused: paused))
+    engine.event("letters", Double(keys.letters))
+    engine.event("words", Double(keys.words))
     if tp - lastRefresh >= 2 {
       lastRefresh = tp
       engine.refresh(epoch)
@@ -151,7 +167,7 @@ final class Model: ObservableObject {
     handleNotices()
     let nowDate = Date()
     if toasts.contains(where: { $0.until < nowDate }) { toasts.removeAll { $0.until < nowDate } }
-    if (dirty && tp - lastSave > 1) || tp - lastSave > 20 { save() }
+    if (dirty && tp - lastSave > (saveTrouble == nil ? 1 : 5)) || tp - lastSave > 20 { save() }
     NSApp.dockTile.badgeLabel = stage.isEmpty ? nil : String(stage.count)
     objectWillChange.send()
   }
@@ -170,8 +186,20 @@ final class Model: ObservableObject {
       try Save.write(engine.st, to: saveURL)
       lastSave = Model.now()
       dirty = false
+      if saveTrouble != nil {
+        saveTrouble = nil
+        toast("Saved again", "Your progress is safe", "checkmark.circle", 3)
+      }
     } catch {
       NSLog("Writing Battle Pass: could not save: \(error)")
+      // Said once, then kept in sight in the menu bar and Settings; tried
+      // again every few seconds.
+      if saveTrouble == nil {
+        toast("Progress not saved", error.localizedDescription, "exclamationmark.triangle", 4, life: 15)
+      }
+      saveTrouble = error.localizedDescription
+      lastSave = Model.now()
+      dirty = true
     }
   }
 
@@ -213,6 +241,8 @@ final class Model: ObservableObject {
 
   func handleNotices() {
     for n in engine.takeNotices() {
+      // Something won is saved within a second or so, not at the next regular save.
+      if [.tier, .level, .quest, .ach].contains(n.kind) { dirty = true }
       switch n.kind {
       case .tier:
         stage.append(StageItem(kind: .reward, title: Model.tierTitle(n.tierKind, n.tier),
@@ -264,7 +294,8 @@ final class Model: ObservableObject {
         fx.ring(at: p, colour: Theme.coin)
         sound("Bottle")
       case .idle:
-        toast("Paused", "No writing for a few minutes, so the clock has stopped", "pause.circle", 1)
+        if st.settings.paused { toast("Counting paused", "No keys are counted until you resume", "pause.circle", 1) }
+        else { toast("Paused", "No writing for a few minutes, so the clock has stopped", "pause.circle", 1) }
       case .active:
         toast("Writing", "The clock is running", "pencil", 3, life: 3)
       case .equip:
@@ -330,8 +361,38 @@ final class Model: ObservableObject {
     act { e in
       e.st.settings.apps.removeAll { $0 == id }
       e.st.settings.declined.removeAll { $0 == id }
-      if on { e.st.settings.apps.append(id) } else { e.st.settings.declined.append(id) }
+      if on {
+        e.st.settings.apps.append(id)
+        if e.st.settings.seen[id] == nil, let a = Watch.runningApps().first(where: { $0.id == id }) {
+          e.st.settings.seen[id] = SeenApp(name: a.name)
+        }
+      } else {
+        e.st.settings.declined.append(id)
+        e.st.settings.seen[id] = nil   // nothing is kept about an app that doesn't count
+      }
     }
+    syncCounter()
+  }
+
+  /// Tells the key counter which apps count, before the next key arrives.
+  func syncCounter() {
+    let s = engine.st.settings
+    KeyTap.counter.apps = Set(s.apps)
+    KeyTap.counter.everywhere = s.everywhere
+    KeyTap.counter.paused = s.paused
+  }
+
+  /// Pausing stops the clock and stops listening for keys altogether.
+  func setPaused(_ on: Bool) {
+    act { $0.st.settings.paused = on }
+    syncCounter()
+    if on { KeyTap.stop() }
+    tapRunning = !on && KeyTap.start()
+  }
+
+  /// Forgets how much was typed in which app. Her totals stay.
+  func forgetAppCounts() {
+    act { e in for k in e.st.settings.seen.keys { e.st.settings.seen[k]?.letters = 0; e.st.settings.seen[k]?.last = 0 } }
   }
 
   // For the window ----------------------------------------------------------------------
@@ -348,6 +409,7 @@ final class Model: ObservableObject {
   var secsToTier: Double { Rules.tierSeconds - st.pass.secs }
 
   var statusLine: String {
+    if st.settings.paused { return "Counting is paused" }
     if engine.ss.idle {
       return counting ? "Paused - start writing" : "Paused - open your writing app"
     }

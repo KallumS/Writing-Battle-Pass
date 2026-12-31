@@ -61,6 +61,10 @@ These hold here exactly as there; their records live in that repository.
 | [0007](decisions/0007-borrowed-from-miderator.md) | From Miderator: a .dmg with "Read me first", text at 7:1, Reduce Motion respected. |
 | [0008](decisions/0008-relics-from-famous-books.md) | Some Legendary and Mythic pieces are relics from Poe, Stephen King and other writers' books. |
 | [0009](decisions/0009-a-repository-of-its-own.md) | Moved out of DAW Battle Pass into this repository, history kept. |
+| [0010](decisions/0010-only-writing-apps-are-looked-at.md) | Keys pressed outside her writing apps are dropped unread; nothing is noted about other apps; counting can be paused. |
+| [0011](decisions/0011-a-break-ends-a-sitting.md) | Away for fifteen minutes, or the Mac asleep, and a new sitting begins. |
+| [0012](decisions/0012-quests-that-can-be-done.md) | Weeklies fit what's left of the week; no word quests without Input Monitoring; automatic claims bring the bonus box. |
+| [0013](decisions/0013-a-save-is-never-missing.md) | One-step saves, a backup that can't be overwritten by damage, and failures shown. |
 
 Colour has its own page, [`COLOUR.md`](COLOUR.md). How to build, test and
 look at it without a Mac: [`BUILDING.md`](BUILDING.md).

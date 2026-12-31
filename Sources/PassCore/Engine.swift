@@ -24,6 +24,9 @@ import Foundation
 public final class Engine {
   public var st: GameState
   public var ss: Session
+  /// Whether typing can be counted at all: without Input Monitoring no quest
+  /// asks for words (0012). The window keeps it up to date.
+  public var canCountTyping = true
 
   public init(state: GameState, tp: Double, epoch: Int) {
     var state = state
@@ -35,6 +38,7 @@ public final class Engine {
     // Paused until she writes something.
     ss.idle = true
     ss.epoch = epoch
+    ss.lastInputEpoch = epoch - 1_000_000
     ss.wordsToast = st.dayWords[Dates.dayKey(epoch)] ?? 0
   }
 
@@ -268,6 +272,17 @@ public final class Engine {
     return drops
   }
 
+  /// How long a break ends a sitting: never sooner than the clock pauses.
+  public func sittingBreak() -> Double { max(Rules.sittingBreak, idleLimit()) }
+
+  /// Back after a real break: a new sitting, with its own time and words
+  /// (0011). Minutes towards the next tier carry on as they were.
+  func newSitting() {
+    ss.active = 0
+    ss.words = 0
+    ss.sprint = [:]
+  }
+
   // Time: the idle-aware clock ------------------------------------------------------------
 
   public func tick(_ tp: Double, _ epoch: Int, _ signals: Signals) {
@@ -275,15 +290,24 @@ public final class Engine {
     ss.now = tp
     ss.epoch = epoch
     (ss.hour, ss.wday) = Dates.hourAndWeekday(epoch)
-    if signals.input { ss.lastInput = tp }
-    let idle = (tp - ss.lastInput) > idleLimit()
+    // How long since she wrote, by whichever clock says longer: the Mac's
+    // own clock stands still while it sleeps, the wall clock doesn't.
+    var away = max(tp - ss.lastInput, Double(epoch - ss.lastInputEpoch))
+    let hadWritten = ss.active > 0
+    if signals.input && !signals.paused {
+      if hadWritten && away >= sittingBreak() { newSitting() }
+      ss.lastInput = tp
+      ss.lastInputEpoch = epoch
+      away = 0
+    }
+    let idle = signals.paused || away > idleLimit()
     if idle != ss.idle {
       ss.idle = idle
       if idle {
         notice(Notice(.idle))
       } else {
         notice(Notice(.active))
-        if hasPower("second_wind") && tp - ss.lastWind >= 1800 && ss.active > 0 {
+        if hasPower("second_wind") && tp - ss.lastWind >= 1800 && hadWritten {
           ss.lastWind = tp
           addXp(Rules.xpWind, "wind")
           notice(Notice(.toast, text: "Second Wind", sub: "+\(Int(Rules.xpWind)) XP for coming back", icon: "bolt.fill", rarity: 6))
@@ -338,7 +362,7 @@ public final class Engine {
       st.dayWords[day, default: 0] += n
       let today = st.dayWords[day] ?? 0
       st.stats.maxWordsDay = max(st.stats.maxWordsDay, today)
-      let minute = Int(((ss.now ?? ss.start) / 60).rounded(.down))
+      let minute = ss.epoch / 60
       ss.sprint[minute, default: 0] += n
       for k in ss.sprint.keys where k <= minute - Rules.sprintMinutes { ss.sprint[k] = nil }
       st.stats.sprintBest = max(st.stats.sprintBest, sprintWords())
@@ -348,7 +372,7 @@ public final class Engine {
       let m = Rules.wordsMilestone
       let reached = (today / m).rounded(.down), had = (ss.wordsToast / m).rounded(.down)
       if today >= m && reached > had {
-        var w = Notice(.words, text: "\(Int(reached * m)) words today", sub: "Keep going!", icon: "pencil",
+        var w = Notice(.words, text: "\(Int(reached * m)) words typed today", sub: "Keep going!", icon: "pencil",
                        rarity: today >= 2000 ? 6 : (today >= 1000 ? 5 : 4))
         w.amount = Int(today)
         notice(w)
@@ -364,7 +388,7 @@ public final class Engine {
 
   /// Words written in the last fifteen minutes.
   public func sprintWords() -> Double {
-    let minute = Int(((ss.now ?? ss.start) / 60).rounded(.down))
+    let minute = ss.epoch / 60
     return ss.sprint.filter { $0.key > minute - Rules.sprintMinutes }.values.reduce(0, +)
   }
 

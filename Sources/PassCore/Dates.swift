@@ -12,7 +12,15 @@ public enum Dates {
   }()
 
   static func date(_ t: Int) -> Date { Date(timeIntervalSince1970: TimeInterval(t)) }
-  static func shifted(_ t: Int) -> Date { date(t - Rules.dayStartHour * 3600) }
+
+  /// Noon on the day a moment belongs to: before 4am by the clock on the
+  /// wall, that is the day before. Worked out on the calendar, never by taking
+  /// four hours off, which is an hour out on the days the clocks change.
+  static func shifted(_ t: Int) -> Date {
+    let c = calendar.dateComponents([.year, .month, .day, .hour], from: date(t))
+    let back = c.hour! < Rules.dayStartHour ? 1 : 0
+    return calendar.date(from: DateComponents(year: c.year!, month: c.month!, day: c.day! - back, hour: 12))!
+  }
 
   static func key(_ d: Date) -> String {
     let c = calendar.dateComponents([.year, .month, .day], from: d)
@@ -50,6 +58,9 @@ public enum Dates {
     let next = atDayStart(calendar.date(byAdding: .day, value: 1, to: startOfShiftedDay(t))!)
     return max(0, Int(next.timeIntervalSince1970) - t)
   }
+
+  /// Days left in the week, today included: 7 on a Monday, 1 on a Sunday.
+  public static func daysLeftInWeek(_ t: Int) -> Int { 7 - daysBetween(weekKey(t), dayKey(t)) }
 
   public static func secsToNextWeek(_ t: Int) -> Int {
     let s = shifted(t)
