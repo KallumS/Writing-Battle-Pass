@@ -68,7 +68,7 @@ public struct Stats: Codable, Equatable {
   public var crates = 0.0, dailies = 0.0, weeklies = 0.0, tiers = 0.0, seasonsDone = 0.0
   public var coinsEarned = 0.0, coinsSpent = 0.0, purchases = 0.0, redeemed = 0.0
   public var ideas = 0.0, ideasUsed = 0.0, legendaries = 0.0, mythics = 0.0, boosts = 0.0
-  public var night = 0.0, dawn = 0.0, weekend = 0.0, xpTotal = 0.0, relics = 0.0
+  public var night = 0.0, dawn = 0.0, weekend = 0.0, xpTotal = 0.0, relics = 0.0, finished = 0.0
 }
 
 public struct Quest: Codable, Equatable {
@@ -202,6 +202,7 @@ public struct GameState: Codable, Equatable {
   public var relics: [String: RelicFound] = [:]  // every relic ever found, by name (0014)
   public var relicSets: [String] = []            // sets completed and rewarded
   public var sprints = SprintBook()
+  public var projects: [Project] = []            // newest first, finished ones kept (0016)
   public var vault: [Drop] = []
   public var cos = Cosmetics()
   public var ach: [String: Int] = [:]
@@ -233,8 +234,8 @@ public struct CheckinResult: Equatable {
 /// reader (Model.handleNotices).
 public struct Notice {
   public enum Kind: String {
-    case tier, crate, level, checkin, redeem, season, sprint        // the stage
-    case quest, ach, toast, purchase, idle, active, equip, words    // toasts
+    case tier, crate, level, checkin, redeem, season, sprint, finished   // the stage
+    case quest, ach, toast, purchase, idle, active, equip, words, project    // toasts
     case claim, coins                                               // flying coins
   }
   public var kind: Kind
@@ -258,6 +259,7 @@ public struct Notice {
   public var title: String? = nil
   public var checkin: CheckinResult? = nil
   public var sprint: SprintResult? = nil
+  public var project: Project? = nil
 
   public init(_ kind: Kind, text: String = "", sub: String = "", icon: String = "", rarity: Int = 0) {
     self.kind = kind; self.text = text; self.sub = sub; self.icon = icon; self.rarity = rarity

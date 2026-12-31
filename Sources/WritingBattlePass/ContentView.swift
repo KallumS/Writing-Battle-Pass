@@ -46,6 +46,7 @@ struct ContentView: View {
     case .pass: PassPage(model: model)
     case .quests: QuestsPage(model: model)
     case .sprints: SprintsPage(model: model)
+    case .projects: ProjectsPage(model: model)
     case .loot: LootPage(model: model)
     case .shop: ShopPage(model: model)
     case .wardrobe: WardrobePage(model: model)

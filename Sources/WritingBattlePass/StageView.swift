@@ -37,6 +37,7 @@ struct StageView: View {
     case .redeem: return Theme.coin
     case .season: return Theme.rarity(7)
     case .sprint: return Theme.pass
+    case .finished: return Theme.coin
     case .welcome: return Theme.rarity(5)
     }
   }
@@ -49,6 +50,7 @@ struct StageView: View {
     case .redeem: redeem
     case .season: season
     case .sprint: sprint
+    case .finished: finished
     case .welcome: WelcomeView(model: model)
     }
   }
@@ -194,6 +196,16 @@ struct StageView: View {
         }
         .buttonStyle(Pill(big: true))
       }
+    }
+  }
+
+  // A project, finished ---------------------------------------------------------------
+
+  @ViewBuilder var finished: some View {
+    if let p = item.project {
+      TheEnd(model: model, item: item, p: p)
+        .scaleEffect(shown ? 1 : 0.7).opacity(shown ? 1 : 0)
+      closeButton("Take a bow")
     }
   }
 

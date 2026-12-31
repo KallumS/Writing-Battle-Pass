@@ -27,6 +27,10 @@ stop it.
 target if you like, then go and write. The menu bar counts down, and at the end
 you see your words, your pace and whether it's your best yet.
 
+**Projects:** give what you're writing a goal in words or pages and type in
+your new total as you go. There are rewards at a quarter, half and three
+quarters, and a proper ending when you say it's finished.
+
 ## Installing
 
 1. Download **Writing-Battle-Pass.dmg** and double-click it. Drag

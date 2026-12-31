@@ -4,13 +4,14 @@ import ServiceManagement
 import PassCore
 
 enum Tab: String, CaseIterable, Identifiable {
-  case pass, quests, sprints, loot, shop, wardrobe, ideas, trophies, settings
+  case pass, quests, sprints, projects, loot, shop, wardrobe, ideas, trophies, settings
   var id: String { rawValue }
   var label: String {
     switch self {
     case .pass: return "Pass"
     case .quests: return "Quests"
     case .sprints: return "Sprints"
+    case .projects: return "Projects"
     case .loot: return "Loot"
     case .shop: return "Shop"
     case .wardrobe: return "Wardrobe"
@@ -36,7 +37,7 @@ struct Toast: Identifiable {
 /// A celebration: drawn in place of the page until she closes it, so
 /// nothing underneath can be clicked by accident.
 struct StageItem: Identifiable {
-  enum Kind { case reward, level, checkin, redeem, season, sprint, welcome }
+  enum Kind { case reward, level, checkin, redeem, season, sprint, finished, welcome }
   let id = UUID()
   var kind: Kind
   var title = ""
@@ -48,6 +49,8 @@ struct StageItem: Identifiable {
   var level = 0
   var checkin: CheckinResult? = nil
   var sprint: SprintResult? = nil
+  var project: Project? = nil
+  var coins = 0
   var name = ""
   var icon = ""
 }
@@ -246,7 +249,7 @@ final class Model: ObservableObject {
   func handleNotices() {
     for n in engine.takeNotices() {
       // Something won is saved within a second or so, not at the next regular save.
-      if [.tier, .level, .quest, .ach, .sprint].contains(n.kind) { dirty = true }
+      if [.tier, .level, .quest, .ach, .sprint, .project, .finished].contains(n.kind) { dirty = true }
       switch n.kind {
       case .tier:
         stage.append(StageItem(kind: .reward, title: Model.tierTitle(n.tierKind, n.tier),
@@ -276,6 +279,14 @@ final class Model: ObservableObject {
         if n.sprint?.best == true || n.sprint?.hit == true {
           fx.confetti(at: CGPoint(x: (NSApp.keyWindow?.contentView?.bounds.width ?? 1000) / 2, y: 260), count: 70)
         }
+        sound("Hero")
+      case .project:
+        toast(n.text, n.crate > 0 ? "\(Rarity.name(n.crate)) Gift Box added to Loot" : "Keep going!", "book.fill", n.rarity, life: 7, coins: n.coins)
+        fx.confetti(at: toastCorner, count: 60, speed: 320)
+        sound("Hero")
+      case .finished:
+        stage.append(StageItem(kind: .finished, title: n.title ?? "", crate: n.crate, project: n.project, coins: n.coins))
+        fx.confetti(at: CGPoint(x: (NSApp.keyWindow?.contentView?.bounds.width ?? 1000) / 2, y: 260), count: 140)
         sound("Hero")
       case .quest:
         toast("Quest complete!", n.text, "scroll", n.rarity)

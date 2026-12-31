@@ -23,6 +23,7 @@ Battle Pass (as its 0018-0025) and renumbered when it moved here (0009).
 | [0013](0013-a-save-is-never-missing.md) | A save is never missing, and she is told |
 | [0014](0014-relics-are-a-collection.md) | Relics are a collection |
 | [0015](0015-sprints-are-a-nudge.md) | Sprints are a nudge, not a wage |
+| [0016](0016-projects-are-hers-to-count.md) | Projects are hers to count, and hers to finish |
 
 [`../ARCHITECTURE.md`](../ARCHITECTURE.md) has them on one page, with the
 ideas inherited from DAW Battle Pass.

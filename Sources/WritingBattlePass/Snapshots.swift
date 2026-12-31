@@ -35,6 +35,14 @@ enum Snapshots {
       if i < 8, let uid = e.st.gear.stash.first?.uid { e.salvage(uid) }
     }
     e.ss.epoch = epoch
+    // Three projects under way, one of them ready to finish, and one done.
+    for (name, unit, goal, now, end) in [("Small Hours", "words", 5000, 5120, true), ("Untitled Screenplay", "pages", 90, 12, false),
+                                         ("The Lighthouse Letters", "words", 5000, 4300, false), ("The Glass Orchard", "words", 80000, 43250, false)] {
+      if let id = e.addProject(name: name, unit: unit, goal: goal, now: 0, epoch: epoch - 60 * 86400) {
+        e.updateProject(id, now: now, epoch: epoch - 86400)
+        if end { e.finishProject(id, epoch: epoch - 9 * 86400) }
+      }
+    }
     // A few sprints.
     for (i, (m, words, goal)) in [(15, 290.0, 250), (5, 118, 0), (25, 402, 500), (15, 341, 300), (35, 610, 0)].enumerated() {
       let t = Double(i * 100_000), ep = epoch - (6 - i) * 86400
@@ -82,6 +90,7 @@ enum Snapshots {
     let model = Model(snapshot: true, engine: demoEngine())
     model.tapRunning = true
     model.counting = true
+    Field.drawn = true
     func shot(_ name: String, height: CGFloat = 760) {
       let view = ContentView(model: model).frame(width: 1020, height: height)
       let r = ImageRenderer(content: view)
@@ -135,6 +144,10 @@ enum Snapshots {
     sprint.counted = true; sprint.best = true; sprint.before = 402; sprint.coins = 38; sprint.xp = 150
     model.stage = [StageItem(kind: .sprint, sprint: sprint)]
     shot("stage-sprint")
+    var novel = e.st.projects[0]
+    novel.now = 82_410; novel.finished = Model.epoch()
+    model.stage = [StageItem(kind: .finished, title: "Author of " + novel.name, crate: 7, project: novel, coins: 1648)]
+    shot("stage-finished")
     var away = SprintResult()
     away.minutes = 15; away.words = 40; away.active = 240
     model.stage = [StageItem(kind: .sprint, sprint: away)]

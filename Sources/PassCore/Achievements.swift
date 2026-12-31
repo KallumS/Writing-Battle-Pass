@@ -29,6 +29,8 @@ public enum Achievements {
                 goals: [100, 250, 400, 600, 800]) { $0.stats.sprintBest },
     Achievement(id: "sprints", name: "Against the Clock", fmt: "Finish %@ timed sprints", title: "Beater of Clocks",
                 goals: [1, 10, 50, 200]) { $0.sprints.done },
+    Achievement(id: "finished", name: "The End", fmt: "Finish %@ projects", title: "The One Who Finishes",
+                goals: [1, 3, 10, 25]) { $0.stats.finished },
     Achievement(id: "letters", name: "Keyboard Warrior", fmt: "Type %@ letters", title: "Keyboard Crusher",
                 goals: [10000, 100000, 1000000, 5000000]) { $0.stats.letters },
     Achievement(id: "days", name: "Showing Up", fmt: "Write on %@ different days", title: "Creature of Habit",
