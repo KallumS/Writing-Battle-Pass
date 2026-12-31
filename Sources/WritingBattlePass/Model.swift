@@ -4,12 +4,13 @@ import ServiceManagement
 import PassCore
 
 enum Tab: String, CaseIterable, Identifiable {
-  case pass, quests, loot, shop, wardrobe, ideas, trophies, settings
+  case pass, quests, sprints, loot, shop, wardrobe, ideas, trophies, settings
   var id: String { rawValue }
   var label: String {
     switch self {
     case .pass: return "Pass"
     case .quests: return "Quests"
+    case .sprints: return "Sprints"
     case .loot: return "Loot"
     case .shop: return "Shop"
     case .wardrobe: return "Wardrobe"
@@ -35,7 +36,7 @@ struct Toast: Identifiable {
 /// A celebration: drawn in place of the page until she closes it, so
 /// nothing underneath can be clicked by accident.
 struct StageItem: Identifiable {
-  enum Kind { case reward, level, checkin, redeem, season, welcome }
+  enum Kind { case reward, level, checkin, redeem, season, sprint, welcome }
   let id = UUID()
   var kind: Kind
   var title = ""
@@ -46,6 +47,7 @@ struct StageItem: Identifiable {
   var tierKind = ""
   var level = 0
   var checkin: CheckinResult? = nil
+  var sprint: SprintResult? = nil
   var name = ""
   var icon = ""
 }
@@ -160,6 +162,7 @@ final class Model: ObservableObject {
     engine.tick(tp, epoch, Signals(input: keys.keys > 0 || (counting && touched), paused: paused))
     engine.event("letters", Double(keys.letters))
     engine.event("words", Double(keys.words))
+    engine.checkSprint(tp, epoch)
     if tp - lastRefresh >= 2 {
       lastRefresh = tp
       engine.refresh(epoch)
@@ -243,7 +246,7 @@ final class Model: ObservableObject {
   func handleNotices() {
     for n in engine.takeNotices() {
       // Something won is saved within a second or so, not at the next regular save.
-      if [.tier, .level, .quest, .ach].contains(n.kind) { dirty = true }
+      if [.tier, .level, .quest, .ach, .sprint].contains(n.kind) { dirty = true }
       switch n.kind {
       case .tier:
         stage.append(StageItem(kind: .reward, title: Model.tierTitle(n.tierKind, n.tier),
@@ -268,6 +271,12 @@ final class Model: ObservableObject {
         sound("Hero")
       case .season:
         stage.append(StageItem(kind: .season, title: n.text))
+      case .sprint:
+        stage.append(StageItem(kind: .sprint, sprint: n.sprint))
+        if n.sprint?.best == true || n.sprint?.hit == true {
+          fx.confetti(at: CGPoint(x: (NSApp.keyWindow?.contentView?.bounds.width ?? 1000) / 2, y: 260), count: 70)
+        }
+        sound("Hero")
       case .quest:
         toast("Quest complete!", n.text, "scroll", n.rarity)
         fx.confetti(at: toastCorner, count: 40, speed: 300)
@@ -344,6 +353,19 @@ final class Model: ObservableObject {
     act { _ = $0.openCrate(r) }
     tab = .loot
   }
+
+  // Sprints ------------------------------------------------------------------------------
+
+  /// `remember`: the page's choice is offered again next time; the menu bar's
+  /// quick ones leave it alone.
+  func startSprint(_ minutes: Int, _ target: Int, remember: Bool = true) {
+    act { $0.startSprint(minutes: minutes, target: target, remember: remember, tp: Model.now(), epoch: Model.epoch()) }
+  }
+
+  var sprintLeft: Double { engine.sprintLeft(Model.now(), Model.epoch()) }
+
+  /// A finished sprint she hasn't looked at yet, for the menu bar.
+  var sprintWaiting: Bool { stage.contains { $0.kind == .sprint } }
 
   // Settings ----------------------------------------------------------------------------
 

@@ -319,6 +319,7 @@ public final class Engine {
     if idle || dt <= 0 { return }
 
     ss.active += dt
+    ss.run?.active += dt
     st.stats.active += dt
     st.stats.longest = max(st.stats.longest, ss.active)
     let day = Dates.dayKey(epoch)
@@ -360,6 +361,7 @@ public final class Engine {
     case "words":
       st.stats.words += n
       ss.words += n
+      ss.run?.words += n
       let day = Dates.dayKey(ss.epoch)
       st.dayWords[day, default: 0] += n
       let today = st.dayWords[day] ?? 0

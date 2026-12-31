@@ -36,6 +36,7 @@ struct StageView: View {
     case .checkin: return Theme.accent.opacity(0.5)
     case .redeem: return Theme.coin
     case .season: return Theme.rarity(7)
+    case .sprint: return Theme.pass
     case .welcome: return Theme.rarity(5)
     }
   }
@@ -47,6 +48,7 @@ struct StageView: View {
     case .checkin: checkin
     case .redeem: redeem
     case .season: season
+    case .sprint: sprint
     case .welcome: WelcomeView(model: model)
     }
   }
@@ -176,6 +178,23 @@ struct StageView: View {
     .scaleEffect(shown ? 1 : 0.5)
     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
     closeButton("Enjoy it")
+  }
+
+  // A sprint, finished ----------------------------------------------------------------
+
+  @ViewBuilder var sprint: some View {
+    if let s = item.sprint {
+      bigTitle(s.hit ? "Target of \(Fmt.num(s.target)) hit!" : "Time's up!", Theme.pass)
+      SprintSummary(model: model, s: s)
+      HStack(spacing: 12) {
+        closeButton("Done")
+        Button("Another one") {
+          model.closeStage()
+          model.tab = .sprints
+        }
+        .buttonStyle(Pill(big: true))
+      }
+    }
   }
 
   // A new season -------------------------------------------------------------------

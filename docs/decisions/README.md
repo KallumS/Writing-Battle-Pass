@@ -22,6 +22,7 @@ Battle Pass (as its 0018-0025) and renumbered when it moved here (0009).
 | [0012](0012-quests-that-can-be-done.md) | Every quest can be done |
 | [0013](0013-a-save-is-never-missing.md) | A save is never missing, and she is told |
 | [0014](0014-relics-are-a-collection.md) | Relics are a collection |
+| [0015](0015-sprints-are-a-nudge.md) | Sprints are a nudge, not a wage |
 
 [`../ARCHITECTURE.md`](../ARCHITECTURE.md) has them on one page, with the
 ideas inherited from DAW Battle Pass.

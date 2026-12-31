@@ -35,6 +35,14 @@ enum Snapshots {
       if i < 8, let uid = e.st.gear.stash.first?.uid { e.salvage(uid) }
     }
     e.ss.epoch = epoch
+    // A few sprints.
+    for (i, (m, words, goal)) in [(15, 290.0, 250), (5, 118, 0), (25, 402, 500), (15, 341, 300), (35, 610, 0)].enumerated() {
+      let t = Double(i * 100_000), ep = epoch - (6 - i) * 86400
+      e.startSprint(minutes: m, target: goal, tp: t, epoch: ep)
+      e.ss.run?.words = words
+      e.ss.run?.active = Double(m * 57)
+      e.checkSprint(t + Double(m * 60), ep + m * 60)
+    }
     let relic = Gear.makeRelic(Dice(7), Gear.relics.first { $0.name == "The Tell-Tale Heart" }!, Rarity.mythic, ilvl: 12)
     e.grant(relic)
     if let uid = e.st.gear.stash.first?.uid { e.equip(uid) }
@@ -90,6 +98,11 @@ enum Snapshots {
       model.tab = t
       shot("page-\(t.rawValue)", height: 1500)
     }
+    model.tab = .sprints
+    model.engine.startSprint(minutes: 25, target: 500, tp: Model.now() - 640, epoch: Model.epoch() - 640)
+    model.engine.ss.run?.words = 231
+    shot("page-sprints-running", height: 1500)
+    model.engine.stopSprint()
     model.tab = .wardrobe
     model.showRelics = true
     shot("page-relics", height: 1500)
@@ -117,6 +130,15 @@ enum Snapshots {
     got.day = 5; got.streak = 5; got.token = "reroll"
     model.stage = [StageItem(kind: .checkin, checkin: got)]
     shot("stage-checkin-done")
+    var sprint = SprintResult()
+    sprint.minutes = 25; sprint.target = 500; sprint.words = 547; sprint.active = 1440
+    sprint.counted = true; sprint.best = true; sprint.before = 402; sprint.coins = 38; sprint.xp = 150
+    model.stage = [StageItem(kind: .sprint, sprint: sprint)]
+    shot("stage-sprint")
+    var away = SprintResult()
+    away.minutes = 15; away.words = 40; away.active = 240
+    model.stage = [StageItem(kind: .sprint, sprint: away)]
+    shot("stage-sprint-away")
     model.stage = [StageItem(kind: .redeem, name: "Gig Ticket Pass", icon: "ticket.fill")]
     shot("stage-redeem")
     model.stage = [StageItem(kind: .season, title: Loot.seasonName(e.st.pass.season + 1))]

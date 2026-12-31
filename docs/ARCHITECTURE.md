@@ -18,7 +18,7 @@ herself. It is [DAW Battle Pass](https://github.com/KallumS/DAW-Battle-Pass)
                  tick, refresh,        |              shop, wardrobe, trophies
                  save)                 | ss.notices: what just happened
                      ^                 v
-   SwiftUI  <-->  ContentView, the eight pages (and the relic collection), StageView (celebrations),
+   SwiftUI  <-->  ContentView, the nine pages (and the relic collection), StageView (celebrations),
                   ToastStack, FXOverlay (particles), the menu bar
 ```
 
@@ -46,6 +46,7 @@ These hold here exactly as there; their records live in that repository.
 | [0008](https://github.com/KallumS/DAW-Battle-Pass/blob/main/docs/decisions/0008-nothing-earned-is-lost.md) | Drops granted the moment they're won; unclaimed quests claimed at the reset; a full wardrobe sells its weakest piece. |
 | [0013](https://github.com/KallumS/DAW-Battle-Pass/blob/main/docs/decisions/0013-prices-from-a-simulated-economy.md) | Prices from a simulated economy: the Economy test measures about 600 coins an hour. |
 | [0014](https://github.com/KallumS/DAW-Battle-Pass/blob/main/docs/decisions/0014-seasons-are-months-days-start-at-4am.md) | A season is a calendar month; a day starts at 4am. |
+| [0015](decisions/0015-sprints-are-a-nudge.md) | Timed sprints, counted down in the menu bar; paid by the minute for an hour a day; bests by length. |
 | [0015](https://github.com/KallumS/DAW-Battle-Pass/blob/main/docs/decisions/0015-sure-before-spending.md) | Anything that spends or destroys asks "Sure?" first. |
 
 ## Its own decisions

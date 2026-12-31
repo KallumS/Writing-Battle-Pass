@@ -201,6 +201,7 @@ public struct GameState: Codable, Equatable {
   public var gear = GearState()
   public var relics: [String: RelicFound] = [:]  // every relic ever found, by name (0014)
   public var relicSets: [String] = []            // sets completed and rewarded
+  public var sprints = SprintBook()
   public var vault: [Drop] = []
   public var cos = Cosmetics()
   public var ach: [String: Int] = [:]
@@ -232,7 +233,7 @@ public struct CheckinResult: Equatable {
 /// reader (Model.handleNotices).
 public struct Notice {
   public enum Kind: String {
-    case tier, crate, level, checkin, redeem, season                // the stage
+    case tier, crate, level, checkin, redeem, season, sprint        // the stage
     case quest, ach, toast, purchase, idle, active, equip, words    // toasts
     case claim, coins                                               // flying coins
   }
@@ -256,6 +257,7 @@ public struct Notice {
   public var final = false
   public var title: String? = nil
   public var checkin: CheckinResult? = nil
+  public var sprint: SprintResult? = nil
 
   public init(_ kind: Kind, text: String = "", sub: String = "", icon: String = "", rarity: Int = 0) {
     self.kind = kind; self.text = text; self.sub = sub; self.icon = icon; self.rarity = rarity
@@ -289,6 +291,7 @@ public struct Session {
   public var xpGained = 0.0
   public var words = 0.0
   public var sprint: [Int: Double] = [:]    // words by wall-clock minute, the last fifteen
+  public var run: SprintRun? = nil          // the timed sprint she is in (0015)
   public var wordsToast = 0.0               // words today at the last milestone
   public var speed = 1.0                    // tests only
 }

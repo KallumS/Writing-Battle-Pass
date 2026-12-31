@@ -40,10 +40,16 @@ struct MenuLabel: View {
   var body: some View {
     let idle = model.engine.ss.idle
     let off = model.st.settings.paused
+    let (icon, text): (String, String) =
+      model.saveTrouble != nil ? ("exclamationmark.triangle.fill", "Not saved")
+      : model.engine.ss.run != nil ? ("timer", Fmt.clock(model.sprintLeft))
+      : model.sprintWaiting ? ("flag.checkered", "Sprint done")
+      : off ? ("pause.circle", "Off")
+      : idle ? ("pencil.slash", "Paused")
+      : ("pencil.line", Fmt.clock(model.secsToTier))
     HStack(spacing: 3) {
-      Image(systemName: model.saveTrouble != nil ? "exclamationmark.triangle.fill" : (off ? "pause.circle" : (idle ? "pencil.slash" : "pencil.line")))
-      Text(model.saveTrouble != nil ? "Not saved" : off ? "Off" : idle ? "Paused" : Fmt.clock(model.secsToTier))
-        .monospacedDigit()
+      Image(systemName: icon)
+      Text(text).monospacedDigit()
     }
   }
 }
@@ -61,6 +67,20 @@ struct MenuContent: View {
       Text("\(model.stage.count) reward\(model.stage.count == 1 ? "" : "s") waiting")
     }
     Divider()
+    if let run = model.engine.ss.run {
+      Text("Sprint: \(Fmt.clock(model.sprintLeft)) left" + (model.engine.canCountTyping ? ", \(Fmt.num(run.words)) words" : "")
+           + (run.target > 0 ? " of \(Fmt.num(run.target))" : ""))
+      Menu("Stop the sprint") {
+        Button("Yes, stop it early") { model.act { $0.stopSprint() } }
+      }
+    } else {
+      Menu("Start a sprint") {
+        ForEach(Rules.sprintLengths, id: \.self) { m in
+          Button("\(m) minutes") { model.startSprint(m, 0, remember: false) }
+        }
+      }
+      .disabled(st.settings.paused)
+    }
     Button(st.settings.paused ? "Resume counting" : "Pause counting") { model.setPaused(!st.settings.paused) }
     Button("Open Writing Battle Pass") {
       openWindow(id: "main")

@@ -23,6 +23,10 @@ ends the sitting. Close the window and it carries on
 from the menu bar (the pencil at the top of the screen); choose Quit there to
 stop it.
 
+**Sprints:** choose 5, 15, 25 or 45 minutes, or your own length, with a word
+target if you like, then go and write. The menu bar counts down, and at the end
+you see your words, your pace and whether it's your best yet.
+
 ## Installing
 
 1. Download **Writing-Battle-Pass.dmg** and double-click it. Drag

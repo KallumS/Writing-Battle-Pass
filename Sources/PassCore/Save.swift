@@ -55,6 +55,8 @@ public enum Save {
     st.settings.idle = min(1800, max(60, st.settings.idle.isFinite ? st.settings.idle : Rules.idleSeconds))
     if !st.cos.titles.indices.contains(st.profile.title) { st.profile.title = -1 }
     if !st.cos.banners.indices.contains(st.profile.banner) { st.profile.banner = -1 }
+    st.sprints.minutes = min(Rules.sprintLongest, max(1, st.sprints.minutes))
+    st.sprints.target = max(0, st.sprints.target)
     if st.nextId < 1 { st.nextId = 1 }
     // Older versions noted every app she typed in; only writing apps are kept (0010).
     let apps = st.settings.apps
