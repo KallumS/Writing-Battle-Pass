@@ -36,6 +36,8 @@ struct StageView: View {
     case .checkin: return Theme.accent.opacity(0.5)
     case .redeem: return Theme.coin
     case .season: return Theme.rarity(7)
+    case .sprint: return Theme.pass
+    case .finished: return Theme.coin
     case .welcome: return Theme.rarity(5)
     }
   }
@@ -47,6 +49,8 @@ struct StageView: View {
     case .checkin: checkin
     case .redeem: redeem
     case .season: season
+    case .sprint: sprint
+    case .finished: finished
     case .welcome: WelcomeView(model: model)
     }
   }
@@ -178,6 +182,33 @@ struct StageView: View {
     closeButton("Enjoy it")
   }
 
+  // A sprint, finished ----------------------------------------------------------------
+
+  @ViewBuilder var sprint: some View {
+    if let s = item.sprint {
+      bigTitle(s.hit ? "Target of \(Fmt.num(s.target)) hit!" : "Time's up!", Theme.pass)
+      SprintSummary(model: model, s: s)
+      HStack(spacing: 12) {
+        closeButton("Done")
+        Button("Another one") {
+          model.closeStage()
+          model.tab = .sprints
+        }
+        .buttonStyle(Pill(big: true))
+      }
+    }
+  }
+
+  // A project, finished ---------------------------------------------------------------
+
+  @ViewBuilder var finished: some View {
+    if let p = item.project {
+      TheEnd(model: model, item: item, p: p)
+        .scaleEffect(shown ? 1 : 0.7).opacity(shown ? 1 : 0)
+      closeButton("Take a bow")
+    }
+  }
+
   // A new season -------------------------------------------------------------------
 
   @ViewBuilder var season: some View {
@@ -211,7 +242,7 @@ struct WelcomeView: View {
       }
       if !model.tapRunning {
         VStack(spacing: 6) {
-          Text("To count letters, the Mac will ask to let this app see key presses (Input Monitoring). It only counts them - it never reads what you write.")
+          Text("To count your typing, the Mac will ask to let this app see key presses (Input Monitoring). In your writing apps it counts letters and words as you type them. In every other app it ignores your keys. What you type is never kept or sent anywhere, and you can pause counting at any time from the menu bar.")
             .font(Theme.ui(12)).foregroundStyle(Theme.dim).multilineTextAlignment(.center).frame(maxWidth: 520)
           Button("Allow typing to count") { KeyTap.ask() }.buttonStyle(Pill())
         }

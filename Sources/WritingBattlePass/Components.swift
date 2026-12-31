@@ -87,7 +87,7 @@ struct HScroll<Content: View>: View {
   var body: some View {
     if snapshot {
       // Takes the width it's offered and clips the rest, as a scroller would.
-      HStack(spacing: 0) { content }.frame(maxWidth: .infinity, alignment: .leading).clipped()
+      HStack(spacing: 0) { content }.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading).clipped()
     } else {
       ScrollView(.horizontal, showsIndicators: true) { content }
     }

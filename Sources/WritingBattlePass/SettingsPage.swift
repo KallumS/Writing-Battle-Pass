@@ -36,16 +36,20 @@ struct SettingsPage: View {
 
       Panel {
         VStack(alignment: .leading, spacing: 10) {
-          SectionTitle(text: "Counting your typing", right: model.tapRunning ? "On" : "Off")
-          if model.tapRunning {
+          SectionTitle(text: "Counting your typing", right: st.settings.paused ? "Paused" : model.tapRunning ? "On" : "Off")
+          if st.settings.paused {
+            Text("Counting is paused: the clock is stopped and the app isn't listening for keys.").font(Theme.ui(12.5))
+          } else if model.tapRunning {
             Label("Letters and words are being counted in your writing apps.", systemImage: "checkmark.circle.fill")
               .foregroundStyle(Theme.rarity(3)).font(Theme.ui(13, .semibold))
           } else {
-            Text("To earn XP for every letter, the Mac needs to let this app count key presses: System Settings → Privacy & Security → Input Monitoring → turn on Writing Battle Pass. The clock still runs without it.")
+            Text("To earn XP for every letter, the Mac needs to let this app count key presses: System Settings → Privacy & Security → Input Monitoring → turn on Writing Battle Pass. The clock still runs without it, and quests won't ask for words.")
               .font(Theme.ui(12.5)).fixedSize(horizontal: false, vertical: true)
             Button("Allow typing to count") { KeyTap.ask() }.buttonStyle(Pill(on: true))
           }
-          Text("Only the number of keys pressed is counted. What you type is never read, kept or sent anywhere.")
+          Toggle("Pause counting", isOn: Binding(get: { model.st.settings.paused }, set: { model.setPaused($0) }))
+            .toggleStyle(.switch)
+          Text("What's kept: how many letters and words you type and for how long, by day, and how many letters in each app switched on below. To count a word, the app checks whether each key is a letter, a space or punctuation, then forgets it. What you type is never kept or sent anywhere, and keys pressed in apps that are switched off are ignored. Words typed is a measure of work, not length: a word you delete still counts, and pasted or dictated ones don't.")
             .font(Theme.ui(11.5)).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
         }
       }
@@ -69,7 +73,8 @@ struct SettingsPage: View {
             }
           }
           Text("LivingWriter and other writing apps switch on by themselves the first time you use them. Writing in a web browser (Google Docs, LivingWriter online)? Turn the browser on - but then all your browsing counts too.")
-            .font(Theme.ui(11.5)).foregroundStyle(Theme.dim)
+            .font(Theme.ui(11.5)).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
+          SureButton(label: "Forget the letter counts by app") { model.forgetAppCounts() }
           if let f = model.front { Text("In front right now: \(f.name)").font(Theme.ui(11.5)).foregroundStyle(Theme.dim) }
         }
       }
@@ -79,7 +84,7 @@ struct SettingsPage: View {
           SectionTitle(text: "The clock")
           Stepper(value: Binding(get: { model.st.settings.idle / 60 }, set: { v in model.act { $0.st.settings.idle = max(60, min(1800, v * 60)) } }),
                   in: 1...30, step: 1) {
-            Text("Pause after \(Int(st.settings.idle / 60)) minute\(st.settings.idle == 60 ? "" : "s") without writing")
+            Text("Pause after \(Int(st.settings.idle / 60)) minute\(st.settings.idle == 60 ? "" : "s") without writing. A break of \(Int(model.engine.sittingBreak() / 60)) minutes ends a sitting.")
           }
           Toggle("Sounds", isOn: Binding(get: { model.st.settings.sound }, set: { v in model.act { $0.st.settings.sound = v } }))
             .toggleStyle(.switch)
@@ -116,6 +121,10 @@ struct SettingsPage: View {
           HStack {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([model.saveURL]) }.buttonStyle(Pill())
             Button("Show the welcome again") { model.stage.insert(StageItem(kind: .welcome), at: 0) }.buttonStyle(Pill())
+          }
+          if let why = model.saveTrouble {
+            Label("Not saved: \(why) Trying again every few seconds.", systemImage: "exclamationmark.triangle.fill")
+              .font(Theme.ui(12.5, .semibold)).fixedSize(horizontal: false, vertical: true)
           }
           Text("Saved every few seconds, with a backup of the one before.").font(Theme.ui(11.5)).foregroundStyle(Theme.dim)
         }

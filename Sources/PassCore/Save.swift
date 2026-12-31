@@ -1,8 +1,8 @@
 import Foundation
 
-/// Saving: one JSON file, written to a temporary file first, the old one
-/// kept as a backup, then swapped in. A damaged file is copied aside and the
-/// backup read instead. Anything missing from an old save is filled in from
+/// Saving: one JSON file, written to a temporary file first and swapped in
+/// in one step, the one before kept as a backup (0013). A damaged file is
+/// copied aside and the backup read instead. Anything missing from an old save is filled in from
 /// a fresh state, and nonsense is put right.
 public enum Save {
   public static func encode(_ st: GameState) throws -> Data {
@@ -55,7 +55,12 @@ public enum Save {
     st.settings.idle = min(1800, max(60, st.settings.idle.isFinite ? st.settings.idle : Rules.idleSeconds))
     if !st.cos.titles.indices.contains(st.profile.title) { st.profile.title = -1 }
     if !st.cos.banners.indices.contains(st.profile.banner) { st.profile.banner = -1 }
+    st.sprints.minutes = min(Rules.sprintLongest, max(1, st.sprints.minutes))
+    st.sprints.target = max(0, st.sprints.target)
     if st.nextId < 1 { st.nextId = 1 }
+    // Older versions noted every app she typed in; only writing apps are kept (0010).
+    let apps = st.settings.apps
+    st.settings.seen = st.settings.seen.filter { apps.contains($0.key) }
   }
 
   /// Where the save lives: ~/Library/Application Support/Writing Battle Pass.
@@ -65,31 +70,53 @@ public enum Save {
     return base.appendingPathComponent("Writing Battle Pass", isDirectory: true)
   }
 
-  /// Writes atomically: .tmp, the old file to .bak, then the swap.
-  public static func write(_ st: GameState, to url: URL) throws {
-    let fm = FileManager.default
-    try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let data = try encode(st)
+  static func backup(_ url: URL) -> URL { url.appendingPathExtension("bak") }
+
+  /// Writes `data` beside `url`, reads it back, and hands back the swap that
+  /// puts it in place in one step: whoever looks sees the old file or the new
+  /// one, never neither and never half.
+  static func stage(_ data: Data, for url: URL) throws -> () throws -> Void {
     let tmp = url.appendingPathExtension("tmp")
-    let bak = url.appendingPathExtension("bak")
     try data.write(to: tmp)
-    if fm.fileExists(atPath: url.path) {
-      try? fm.removeItem(at: bak)
-      try fm.moveItem(at: url, to: bak)
+    let h = try FileHandle(forUpdating: tmp)
+    defer { try? h.close() }
+    try h.synchronize()
+    guard try Data(contentsOf: tmp) == data else { throw CocoaError(.fileWriteUnknown) }
+    return {
+      guard rename(tmp.path, url.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
-    try fm.moveItem(at: tmp, to: url)
   }
 
-  /// Reads the save. A damaged one is copied aside and the backup tried; if
-  /// nothing can be read, a fresh state. `damaged` says whether that happened.
-  public static func read(from url: URL, epoch: Int) -> (state: GameState, damaged: Bool) {
+  /// Saves (0013). The save being replaced becomes the backup - but only if
+  /// it can be read, so a damaged one never takes the good backup's place.
+  /// The new save is whole on disk before the backup is touched; if anything
+  /// fails it throws, and what was there is still there.
+  public static func write(_ st: GameState, to url: URL) throws {
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let data = try encode(st)
+    let swapIn = try stage(data, for: url)
+    if let old = try? Data(contentsOf: url), old != data, decode(old) != nil {
+      try stage(old, for: backup(url))()
+    }
+    try swapIn()
+  }
+
+  /// How reading the save went.
+  public enum Outcome { case fine, restored, lost }
+
+  /// Reads the save. If it is damaged, or missing with a backup beside it (a
+  /// crash in the middle of an older version's save), the backup is read
+  /// instead. Damaged files are copied aside before anything replaces them.
+  public static func read(from url: URL, epoch: Int) -> (state: GameState, outcome: Outcome) {
     let fm = FileManager.default
-    guard fm.fileExists(atPath: url.path) else { return (GameState(epoch: epoch), false) }
-    if let data = try? Data(contentsOf: url), let st = decode(data, epoch: epoch) { return (st, false) }
-    let aside = url.deletingPathExtension().appendingPathExtension("damaged-\(epoch).json")
-    try? fm.copyItem(at: url, to: aside)
-    let bak = url.appendingPathExtension("bak")
-    if let data = try? Data(contentsOf: bak), let st = decode(data, epoch: epoch) { return (st, true) }
-    return (GameState(epoch: epoch), true)
+    let bak = backup(url)
+    let have = fm.fileExists(atPath: url.path), haveBak = fm.fileExists(atPath: bak.path)
+    if !have && !haveBak { return (GameState(epoch: epoch), .fine) }
+    if let data = try? Data(contentsOf: url), let st = decode(data, epoch: epoch) { return (st, .fine) }
+    let aside = url.deletingPathExtension()
+    if have { try? fm.copyItem(at: url, to: aside.appendingPathExtension("damaged-\(epoch).json")) }
+    if let data = try? Data(contentsOf: bak), let st = decode(data, epoch: epoch) { return (st, .restored) }
+    if haveBak { try? fm.copyItem(at: bak, to: aside.appendingPathExtension("damaged-backup-\(epoch).json")) }
+    return (GameState(epoch: epoch), .lost)
   }
 }

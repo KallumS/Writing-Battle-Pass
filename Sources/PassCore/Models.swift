@@ -68,7 +68,7 @@ public struct Stats: Codable, Equatable {
   public var crates = 0.0, dailies = 0.0, weeklies = 0.0, tiers = 0.0, seasonsDone = 0.0
   public var coinsEarned = 0.0, coinsSpent = 0.0, purchases = 0.0, redeemed = 0.0
   public var ideas = 0.0, ideasUsed = 0.0, legendaries = 0.0, mythics = 0.0, boosts = 0.0
-  public var night = 0.0, dawn = 0.0, weekend = 0.0, xpTotal = 0.0, relics = 0.0
+  public var night = 0.0, dawn = 0.0, weekend = 0.0, xpTotal = 0.0, relics = 0.0, finished = 0.0
 }
 
 public struct Quest: Codable, Equatable {
@@ -158,7 +158,8 @@ public struct ShopItem: Codable, Equatable, Identifiable {
   }
 }
 
-/// An app she has typed in lately, so Settings can offer to count it.
+/// How much she has typed in one of her writing apps, for Settings. Only
+/// writing apps are ever kept here (0010).
 public struct SeenApp: Codable, Equatable {
   public var name: String
   public var letters = 0.0
@@ -174,7 +175,8 @@ public struct Settings: Codable, Equatable {
   public var everywhere = false              // count typing in every app
   public var apps: [String] = Rules.writingApps
   public var declined: [String] = []           // apps she switched off: never switched on by name again
-  public var seen: [String: SeenApp] = [:]
+  public var seen: [String: SeenApp] = [:]     // writing apps only (0010)
+  public var paused = false                    // she has paused counting altogether
 }
 
 /// Everything saved: all she owns and has done.
@@ -197,6 +199,10 @@ public struct GameState: Codable, Equatable {
   public var checkin = Checkin()
   public var inv = Inventory()
   public var gear = GearState()
+  public var relics: [String: RelicFound] = [:]  // every relic ever found, by name (0014)
+  public var relicSets: [String] = []            // sets completed and rewarded
+  public var sprints = SprintBook()
+  public var projects: [Project] = []            // newest first, finished ones kept (0016)
   public var vault: [Drop] = []
   public var cos = Cosmetics()
   public var ach: [String: Int] = [:]
@@ -228,8 +234,8 @@ public struct CheckinResult: Equatable {
 /// reader (Model.handleNotices).
 public struct Notice {
   public enum Kind: String {
-    case tier, crate, level, checkin, redeem, season                // the stage
-    case quest, ach, toast, purchase, idle, active, equip, words    // toasts
+    case tier, crate, level, checkin, redeem, season, sprint, finished   // the stage
+    case quest, ach, toast, purchase, idle, active, equip, words, project    // toasts
     case claim, coins                                               // flying coins
   }
   public var kind: Kind
@@ -252,6 +258,8 @@ public struct Notice {
   public var final = false
   public var title: String? = nil
   public var checkin: CheckinResult? = nil
+  public var sprint: SprintResult? = nil
+  public var project: Project? = nil
 
   public init(_ kind: Kind, text: String = "", sub: String = "", icon: String = "", rarity: Int = 0) {
     self.kind = kind; self.text = text; self.sub = sub; self.icon = icon; self.rarity = rarity
@@ -261,7 +269,8 @@ public struct Notice {
 /// Signals from the watcher, each tick.
 public struct Signals {
   public var input: Bool          // she did something in a writing app
-  public init(input: Bool) { self.input = input }
+  public var paused: Bool         // she has paused counting: the clock stops at once
+  public init(input: Bool, paused: Bool = false) { self.input = input; self.paused = paused }
 }
 
 /// What lives only while the app runs.
@@ -270,6 +279,7 @@ public struct Session {
   public var active = 0.0
   public var idle = false
   public var lastInput: Double
+  public var lastInputEpoch = 0   // the same by the wall clock: `tp` stands still while the Mac sleeps
   public var lastWind = -1e9
   public var minuteAcc = 0.0
   public var xpWinStart: Double
@@ -283,6 +293,7 @@ public struct Session {
   public var xpGained = 0.0
   public var words = 0.0
   public var sprint: [Int: Double] = [:]    // words by wall-clock minute, the last fifteen
+  public var run: SprintRun? = nil          // the timed sprint she is in (0015)
   public var wordsToast = 0.0               // words today at the last milestone
   public var speed = 1.0                    // tests only
 }

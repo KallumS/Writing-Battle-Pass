@@ -15,3 +15,6 @@ own window never counts.
 Without the permission the app still works: the clock runs on "something was
 touched in a writing app", read from the system's idle time, which needs no
 permission.
+
+*31 December 2026: tightened by [0010](0010-only-writing-apps-are-looked-at.md):
+keys outside her writing apps are no longer looked at.*

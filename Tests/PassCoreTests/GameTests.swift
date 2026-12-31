@@ -408,7 +408,7 @@ final class AchievementTests: XCTestCase {
     r.g.st.stats.words = 1000
     r.g.checkAchievements()
     XCTAssertEqual(r.g.st.ach["words"], 1)
-    XCTAssertEqual(r.last(.ach)?.text, "Write 1,000 words")
+    XCTAssertEqual(r.last(.ach)?.text, "Type 1,000 words")
     r.g.st.stats.words = 2_000_000
     r.g.checkAchievements()
     XCTAssertEqual(r.g.st.ach["words"], 7, "every tier passed is awarded")
@@ -466,8 +466,8 @@ final class SaveTests: XCTestCase {
     XCTAssertEqual(Save.read(from: url, epoch: START).state.coins, 2)
     XCTAssertTrue(FileManager.default.fileExists(atPath: url.appendingPathExtension("bak").path), "the old one is kept")
     try "{ broken".data(using: .utf8)!.write(to: url)
-    let (back, damaged) = Save.read(from: url, epoch: START)
-    XCTAssertTrue(damaged)
+    let (back, outcome) = Save.read(from: url, epoch: START)
+    XCTAssertEqual(outcome, .restored)
     XCTAssertEqual(back.coins, 1, "a damaged save falls back to the backup")
     let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
     XCTAssertTrue(files.contains { $0.contains("damaged") }, "and the damaged one is kept aside")

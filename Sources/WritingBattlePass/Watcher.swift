@@ -1,19 +1,19 @@
 import AppKit
 import CoreGraphics
+import PassCore
 
 /// Everything that watches the Mac: typing (counted, never recorded), which
 /// app is in front, and how long since the mouse or keyboard was touched.
 ///
 /// Typing is counted with a listen-only event tap, which needs the Input
-/// Monitoring permission. Only three numbers leave the tap - letters, words
-/// and keys pressed. What was typed is never kept, stored or sent anywhere.
+/// Monitoring permission. The Mac then hands the app every key press; one
+/// made outside her writing apps is dropped without looking at what it was,
+/// and one made inside them only adds to a count (TypingCounter, 0010). What
+/// was typed is never kept, stored or sent anywhere. Pausing removes the tap.
 /// Without the permission the clock still runs on mouse and keyboard
 /// activity in her writing apps; only the letters go uncounted.
 enum KeyTap {
-  static var letters = 0
-  static var words = 0
-  static var keys = 0
-  static var inWord = false
+  static var counter = TypingCounter(me: Watch.me)
   static var tap: CFMachPort?
   static var source: CFRunLoopSource?
 
@@ -23,6 +23,7 @@ enum KeyTap {
   @discardableResult
   static func start() -> Bool {
     if running { return true }
+    stop()
     let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
     guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
                                     eventsOfInterest: mask, callback: keyTapCallback, userInfo: nil) else { return false }
@@ -33,37 +34,32 @@ enum KeyTap {
     return true
   }
 
+  /// Stops listening altogether.
+  static func stop() {
+    if let s = source { CFRunLoopRemoveSource(CFRunLoopGetMain(), s, .commonModes) }
+    if let t = tap { CGEvent.tapEnable(tap: t, enable: false); CFMachPortInvalidate(t) }
+    source = nil
+    tap = nil
+  }
+
   static func handle(_ type: CGEventType, _ event: CGEvent) {
     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
       if let t = tap { CGEvent.tapEnable(tap: t, enable: true) }
       return
     }
     guard type == .keyDown else { return }
-    keys += 1
-    let flags = event.flags
-    if flags.contains(.maskCommand) || flags.contains(.maskControl) { return }
-    // Holding a key down doesn't write anything.
-    if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return }
-    var len = 0
-    var chars = [UniChar](repeating: 0, count: 4)
-    event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &len, unicodeString: &chars)
-    guard len > 0, let scalar = Unicode.Scalar(chars[0]) else { return }
-    let ch = Character(scalar)
-    if ch.isLetter || ch.isNumber {
-      letters += 1
-      inWord = true
-    } else if ch == "'" || ch == "\u{2019}" || ch == "-" {
-      // don't, well-known: still the same word
-    } else if inWord && (ch.isWhitespace || ch.isPunctuation || ch.isNewline) {
-      words += 1
-      inWord = false
+    let shortcut = event.flags.contains(.maskCommand) || event.flags.contains(.maskControl)
+    let repeating = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+    // The app in front as the key arrives, not when the clock next ticks.
+    // What was typed is only read inside `character`, which the counter only
+    // calls for her writing apps.
+    counter.key(app: Watch.front()?.id, shortcut: shortcut, repeating: repeating) {
+      var len = 0
+      var chars = [UniChar](repeating: 0, count: 4)
+      event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &len, unicodeString: &chars)
+      guard len > 0, let scalar = Unicode.Scalar(chars[0]) else { return nil }
+      return Character(scalar)
     }
-  }
-
-  /// What's been counted since the last call.
-  static func take() -> (letters: Int, words: Int, keys: Int) {
-    defer { letters = 0; words = 0; keys = 0 }
-    return (letters, words, keys)
   }
 
   static var permitted: Bool { CGPreflightListenEventAccess() }

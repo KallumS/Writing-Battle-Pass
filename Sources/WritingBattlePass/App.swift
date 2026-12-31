@@ -39,10 +39,17 @@ struct MenuLabel: View {
   @ObservedObject var model: Model
   var body: some View {
     let idle = model.engine.ss.idle
+    let off = model.st.settings.paused
+    let (icon, text): (String, String) =
+      model.saveTrouble != nil ? ("exclamationmark.triangle.fill", "Not saved")
+      : model.engine.ss.run != nil ? ("timer", Fmt.clock(model.sprintLeft))
+      : model.sprintWaiting ? ("flag.checkered", "Sprint done")
+      : off ? ("pause.circle", "Off")
+      : idle ? ("pencil.slash", "Paused")
+      : ("pencil.line", Fmt.clock(model.secsToTier))
     HStack(spacing: 3) {
-      Image(systemName: idle ? "pencil.slash" : "pencil.line")
-      Text(idle ? "Paused" : Fmt.clock(model.secsToTier))
-        .monospacedDigit()
+      Image(systemName: icon)
+      Text(text).monospacedDigit()
     }
   }
 }
@@ -54,11 +61,27 @@ struct MenuContent: View {
     let st = model.st
     Text("Level \(st.level)  ·  Tier \(st.pass.tier)  ·  \(Fmt.num(st.coins)) coins")
     Text(model.statusLine)
-    Text("Today: \(Fmt.dur(st.days[Dates.dayKey(Model.epoch())] ?? 0)), \(Fmt.num(st.dayWords[Dates.dayKey(Model.epoch())] ?? 0)) words")
+    if let why = model.saveTrouble { Text("Progress not saved: \(why)") }
+    Text("Today: \(Fmt.dur(st.days[Dates.dayKey(Model.epoch())] ?? 0)), \(Fmt.num(st.dayWords[Dates.dayKey(Model.epoch())] ?? 0)) words typed")
     if !model.stage.isEmpty {
       Text("\(model.stage.count) reward\(model.stage.count == 1 ? "" : "s") waiting")
     }
     Divider()
+    if let run = model.engine.ss.run {
+      Text("Sprint: \(Fmt.clock(model.sprintLeft)) left" + (model.engine.canCountTyping ? ", \(Fmt.num(run.words)) words" : "")
+           + (run.target > 0 ? " of \(Fmt.num(run.target))" : ""))
+      Menu("Stop the sprint") {
+        Button("Yes, stop it early") { model.act { $0.stopSprint() } }
+      }
+    } else {
+      Menu("Start a sprint") {
+        ForEach(Rules.sprintLengths, id: \.self) { m in
+          Button("\(m) minutes") { model.startSprint(m, 0, remember: false) }
+        }
+      }
+      .disabled(st.settings.paused)
+    }
+    Button(st.settings.paused ? "Resume counting" : "Pause counting") { model.setPaused(!st.settings.paused) }
     Button("Open Writing Battle Pass") {
       openWindow(id: "main")
       NSApp.activate(ignoringOtherApps: true)

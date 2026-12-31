@@ -26,10 +26,32 @@ enum Snapshots {
       if let uid = e.st.gear.stash.first?.uid { e.equip(uid) }
     }
     for _ in 0..<9 { e.grant(Gear.make(d, Rarity.roll(d, 1, 7, luck: 50), ilvl: 12)) }
-    // A relic or two, so the snapshots show one.
-    var relic = Gear.make(Dice(7), Rarity.mythic, ilvl: 12, slot: "charm")
-    let tell = Gear.relics.first { $0.name == "The Tell-Tale Heart" }!
-    relic.name = tell.name; relic.text = tell.name; relic.flavour = tell.flavour; relic.after = tell.author; relic.power = tell.power
+    // Some relics, found over the last few weeks, so the collection has
+    // gaps and a finished set.
+    let poe = Gear.relicSets[0].relics
+    for (i, relic) in (poe + [Gear.relics[1], Gear.relics[12], Gear.relics[6], Gear.relics[6], Gear.relics[18]]).enumerated() {
+      e.ss.epoch = epoch - (20 - i) * 86400
+      e.grant(Gear.makeRelic(d, relic, Rarity.legendary, ilvl: 12))
+      if i < 8, let uid = e.st.gear.stash.first?.uid { e.salvage(uid) }
+    }
+    e.ss.epoch = epoch
+    // Three projects under way, one of them ready to finish, and one done.
+    for (name, unit, goal, now, end) in [("Small Hours", "words", 5000, 5120, true), ("Untitled Screenplay", "pages", 90, 12, false),
+                                         ("The Lighthouse Letters", "words", 5000, 4300, false), ("The Glass Orchard", "words", 80000, 43250, false)] {
+      if let id = e.addProject(name: name, unit: unit, goal: goal, now: 0, epoch: epoch - 60 * 86400) {
+        e.updateProject(id, now: now, epoch: epoch - 86400)
+        if end { e.finishProject(id, epoch: epoch - 9 * 86400) }
+      }
+    }
+    // A few sprints.
+    for (i, (m, words, goal)) in [(15, 290.0, 250), (5, 118, 0), (25, 402, 500), (15, 341, 300), (35, 610, 0)].enumerated() {
+      let t = Double(i * 100_000), ep = epoch - (6 - i) * 86400
+      e.startSprint(minutes: m, target: goal, tp: t, epoch: ep)
+      e.ss.run?.words = words
+      e.ss.run?.active = Double(m * 57)
+      e.checkSprint(t + Double(m * 60), ep + m * 60)
+    }
+    let relic = Gear.makeRelic(Dice(7), Gear.relics.first { $0.name == "The Tell-Tale Heart" }!, Rarity.mythic, ilvl: 12)
     e.grant(relic)
     if let uid = e.st.gear.stash.first?.uid { e.equip(uid) }
     for r in [4, 5, 6, 7] { e.grant(Looks.title(d, r)); e.grant(Looks.banner(d, r)) }
@@ -68,6 +90,7 @@ enum Snapshots {
     let model = Model(snapshot: true, engine: demoEngine())
     model.tapRunning = true
     model.counting = true
+    Field.drawn = true
     func shot(_ name: String, height: CGFloat = 760) {
       let view = ContentView(model: model).frame(width: 1020, height: height)
       let r = ImageRenderer(content: view)
@@ -84,6 +107,15 @@ enum Snapshots {
       model.tab = t
       shot("page-\(t.rawValue)", height: 1500)
     }
+    model.tab = .sprints
+    model.engine.startSprint(minutes: 25, target: 500, tp: Model.now() - 640, epoch: Model.epoch() - 640)
+    model.engine.ss.run?.words = 231
+    shot("page-sprints-running", height: 1500)
+    model.engine.stopSprint()
+    model.tab = .wardrobe
+    model.showRelics = true
+    shot("page-relics", height: 1500)
+    model.showRelics = false
     model.toast("Quest complete!", "Write 500 words", "scroll", 4)
     model.toast("Big Day I", "Write 500 words in one day", "trophy.fill", 5, coins: 40, xp: 80, trophy: true)
     model.tab = .quests
@@ -107,6 +139,19 @@ enum Snapshots {
     got.day = 5; got.streak = 5; got.token = "reroll"
     model.stage = [StageItem(kind: .checkin, checkin: got)]
     shot("stage-checkin-done")
+    var sprint = SprintResult()
+    sprint.minutes = 25; sprint.target = 500; sprint.words = 547; sprint.active = 1440
+    sprint.counted = true; sprint.best = true; sprint.before = 402; sprint.coins = 38; sprint.xp = 150
+    model.stage = [StageItem(kind: .sprint, sprint: sprint)]
+    shot("stage-sprint")
+    var novel = e.st.projects[0]
+    novel.now = 82_410; novel.finished = Model.epoch()
+    model.stage = [StageItem(kind: .finished, title: "Author of " + novel.name, crate: 7, project: novel, coins: 1648)]
+    shot("stage-finished")
+    var away = SprintResult()
+    away.minutes = 15; away.words = 40; away.active = 240
+    model.stage = [StageItem(kind: .sprint, sprint: away)]
+    shot("stage-sprint-away")
     model.stage = [StageItem(kind: .redeem, name: "Gig Ticket Pass", icon: "ticket.fill")]
     shot("stage-redeem")
     model.stage = [StageItem(kind: .season, title: Loot.seasonName(e.st.pass.season + 1))]

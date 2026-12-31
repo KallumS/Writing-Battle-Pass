@@ -9,7 +9,7 @@ compiler**: push, then read the run.
 | --- | --- |
 | `Sources/PassCore/` | The game. Pure Swift, Foundation only, no AppKit or SwiftUI: dice, rarities, word lists, prompts, the wardrobe, loot, the rules (`Engine`), dates, saving. |
 | `Sources/WritingBattlePass/` | The app: `Model` (runs the game twice a second), `Watcher` (typing, the front app, idle time), the window's pages, the stage, the FX, the menu bar, `Snapshots`. |
-| `Tests/PassCoreTests/` | XCTest: dates, the clock, typing XP and its cap, words and sprints, quests, check-ins, the shop and her own treats, the wardrobe, gift boxes, seasons, achievements, saving; every prompt at every rarity; a **Demo** that prints a sample of everything and an **Economy** run that prints coins per hour and what each treat costs in hours. |
+| `Tests/PassCoreTests/` | XCTest: dates, the clock, typing XP and its cap, words and sprints, quests, check-ins, sittings, the typing counter, the shop and her own treats, the wardrobe, gift boxes, seasons, achievements, saving; every prompt at every rarity; a **Demo** that prints a sample of everything and an **Economy** run that prints coins per hour and what each treat costs in hours. |
 | `tools/make_app.sh` | `swift build -c release --arch arm64`, then the `.app` bundle, the icon (`sips` + `iconutil`), an ad-hoc signature and a `.dmg` with an Applications shortcut and `docs/INSTALL-MAC.txt` as "Read me first" (Miderator's packaging). |
 | `tools/snapshots.sh` | Runs the built app with `--snapshots`: every page and celebration of a made-up save drawn to `build/snapshots/*.png`. |
 | `Resources/` | `Info.plist` and the 1024px icon, drawn by `tools/draw_icon.py` (Pillow). |
@@ -31,8 +31,12 @@ Pushing a tag `v1.0` builds a release with the .dmg attached.
 - **New saved state goes in `GameState` with a default.** Old saves are
   filled in from a fresh state by `Save.fill` before decoding, so a new field
   never breaks a save.
-- **Typing is counted, never recorded** (`KeyTap.handle`): letters, words and
-  key presses leave the tap as three numbers. Keep it that way.
+- **Typing is counted, never recorded** (`TypingCounter`, 0010): what a key
+  was is only read for her writing apps, and only counts leave it. Nothing is
+  saved about any other app. Keep it that way.
+- **"How long since" needs both clocks**: `tp` stands still while the Mac
+  sleeps (0011).
+- **Never leave a moment without a whole save on disk** (0013).
 - **No gear stat ever shortens a tier** (DAW Battle Pass 0006), and typing
   XP stays small and capped (`Rules.xpLetter`, `Rules.letterXpCap`).
 - Change any reward size and read the Economy line in the CI log before

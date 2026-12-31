@@ -72,6 +72,14 @@ enum Fmt {
     return String(format: "%d:%02d", s / 60, s % 60)
   }
 
+  /// "3 Dec 2026", the day alone, in the Mac's own style.
+  static func day(_ t: Int) -> String {
+    let f = DateFormatter()
+    f.dateStyle = .medium
+    f.timeStyle = .none
+    return f.string(from: Date(timeIntervalSince1970: TimeInterval(t)))
+  }
+
   static func date(_ t: Int) -> String {
     let f = DateFormatter()
     f.dateStyle = .medium
