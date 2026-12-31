@@ -70,28 +70,33 @@ public enum Save {
 
   static func backup(_ url: URL) -> URL { url.appendingPathExtension("bak") }
 
-  /// Puts `data` at `url` in one step: whoever looks sees the old file or
-  /// the new one, never neither and never half. Read back before it's trusted.
-  static func replace(_ url: URL, with data: Data) throws {
+  /// Writes `data` beside `url`, reads it back, and hands back the swap that
+  /// puts it in place in one step: whoever looks sees the old file or the new
+  /// one, never neither and never half.
+  static func stage(_ data: Data, for url: URL) throws -> () throws -> Void {
     let tmp = url.appendingPathExtension("tmp")
     try data.write(to: tmp)
     let h = try FileHandle(forUpdating: tmp)
     defer { try? h.close() }
     try h.synchronize()
     guard try Data(contentsOf: tmp) == data else { throw CocoaError(.fileWriteUnknown) }
-    guard rename(tmp.path, url.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    return {
+      guard rename(tmp.path, url.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    }
   }
 
   /// Saves (0013). The save being replaced becomes the backup - but only if
   /// it can be read, so a damaged one never takes the good backup's place.
-  /// If anything fails it throws, and what was there is still there.
+  /// The new save is whole on disk before the backup is touched; if anything
+  /// fails it throws, and what was there is still there.
   public static func write(_ st: GameState, to url: URL) throws {
     try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     let data = try encode(st)
+    let swapIn = try stage(data, for: url)
     if let old = try? Data(contentsOf: url), old != data, decode(old) != nil {
-      try replace(backup(url), with: old)
+      try stage(old, for: backup(url))()
     }
-    try replace(url, with: data)
+    try swapIn()
   }
 
   /// How reading the save went.

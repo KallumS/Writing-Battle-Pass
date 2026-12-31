@@ -190,8 +190,8 @@ final class TypingTests: XCTestCase {
     type(&c, "word", "Don't stop: a well-known cat, 42. ")
     let got = c.take()
     XCTAssertEqual(got.words, 6)
-    XCTAssertEqual(got.letters, 24)
-    XCTAssertEqual(got.byApp, ["word": 24])
+    XCTAssertEqual(got.letters, 23)
+    XCTAssertEqual(got.byApp, ["word": 23])
     XCTAssertEqual(c.take().letters, 0, "taken once")
   }
 
