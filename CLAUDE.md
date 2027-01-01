@@ -6,7 +6,7 @@ writing unlock a tier of a monthly season pass (a big one each hour), every
 letter typed earns a little XP, levels bring gift boxes, coins buy treats in
 a shop she can edit, and there are daily check-ins, quests, a wardrobe in
 Diablo's manner (with relics from famous books), writing prompts as loot and
-trophies. It is [DAW Battle Pass](https://github.com/KallumS/DAW-Battle-Pass)
+trophies. She can also run timed sprints and set goals for projects. It is [DAW Battle Pass](https://github.com/KallumS/DAW-Battle-Pass)
 rebuilt for writing.
 
 **The user is a musician, not a programmer, and passes the app on to his
@@ -54,7 +54,7 @@ page and celebration with `--snapshots`, runs `swift test`, and uploads the
   pushes never build.
 - `ImageRenderer` can't see into a `ScrollView` or draw text fields:
   snapshot mode lays pages out unscrolled (`HScroll`), and fields show as a
-  yellow "no" box. That is the renderer, not the app.
+  yellow "no" box (the Projects page's `Field` draws a likeness). That is the renderer, not the app.
 
 ## Rules that are easy to break
 

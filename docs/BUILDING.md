@@ -7,9 +7,9 @@ compiler**: push, then read the run.
 
 | | |
 | --- | --- |
-| `Sources/PassCore/` | The game. Pure Swift, Foundation only, no AppKit or SwiftUI: dice, rarities, word lists, prompts, the wardrobe, loot, the rules (`Engine`), dates, saving. |
+| `Sources/PassCore/` | The game. Pure Swift, Foundation only, no AppKit or SwiftUI: dice, rarities, word lists, prompts, the wardrobe, loot, the rules (`Engine`), the relic collection (`Collection`), `Sprints`, `Projects`, dates, saving. |
 | `Sources/WritingBattlePass/` | The app: `Model` (runs the game twice a second), `Watcher` (typing, the front app, idle time), the window's pages, the stage, the FX, the menu bar, `Snapshots`. |
-| `Tests/PassCoreTests/` | XCTest: dates, the clock, typing XP and its cap, words and sprints, quests, check-ins, sittings, the typing counter, the shop and her own treats, the wardrobe, gift boxes, seasons, achievements, saving; every prompt at every rarity; a **Demo** that prints a sample of everything and an **Economy** run that prints coins per hour and what each treat costs in hours. |
+| `Tests/PassCoreTests/` | XCTest: dates, the clock, typing XP and its cap, words and sprints, quests, check-ins, sittings, the typing counter, the shop and her own treats, the wardrobe, gift boxes, seasons, achievements, the relic collection, sprints, projects, saving; every prompt at every rarity; a **Demo** that prints a sample of everything and an **Economy** run that prints coins per hour and what each treat costs in hours. |
 | `tools/make_app.sh` | `swift build -c release --arch arm64`, then the `.app` bundle, the icon (`sips` + `iconutil`), an ad-hoc signature and a `.dmg` with an Applications shortcut and `docs/INSTALL-MAC.txt` as "Read me first" (Miderator's packaging). |
 | `tools/snapshots.sh` | Runs the built app with `--snapshots`: every page and celebration of a made-up save drawn to `build/snapshots/*.png`. |
 | `Resources/` | `Info.plist` and the 1024px icon, drawn by `tools/draw_icon.py` (Pillow). |
@@ -18,7 +18,8 @@ compiler**: push, then read the run.
 
 In snapshot mode pages are drawn without their ScrollView (the renderer
 can't see into one), and text fields draw as a yellow "no" box: both are
-the renderer's limits, not the app's.
+the renderer's limits, not the app's. The Projects page uses `Field`, which
+draws a likeness of a text box instead.
 
 CI uploads two artifacts: **Writing-Battle-Pass** (the .dmg to hand over) and
 **snapshots** (the PNGs - look at them after any change to the window).
